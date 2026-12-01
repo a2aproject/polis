@@ -645,7 +645,7 @@ pub fn agent_identity_from_env(agent_id: &str) -> Result<AgentIdentity, Identity
             "SHADI_SLIM_AUTH=did requires SLIM_HUMAN_SEED or SHADI_AGENT_KEY".to_string(),
         )
     })?;
-    AgentIdentity::derive(human_seed.as_bytes(), agent_id)
+    Ok(AgentIdentity::derive(human_seed.as_bytes(), agent_id)?)
 }
 
 fn resolve_did_env(agent_id: &str) -> Result<SlimAuth, IdentityError> {
