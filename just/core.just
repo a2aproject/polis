@@ -86,24 +86,12 @@ docs-lint-markdown:
 [group('docs')]
 [doc('Check published Markdown links with lychee.')]
 docs-lint-links:
-  lychee --include-fragments --remap "https://github\.com/agntcy/shadi/(?:blob|tree)/main/(.*) file://$PWD/\$1" 'docs/content/**/*.md'
+  # Only this repository's own URLs resolve to local files. Links to
+  # agntcy/shadi and agntcy/agentbridge name other repositories now and are
+  # excluded in lychee.toml rather than fetched; see the note there.
+  lychee --include-fragments --remap "https://github\.com/agntcy/polis/(?:blob|tree)/main/(.*) file://$PWD/\$1" 'docs/content/**/*.md'
 
 [group('docs')]
 [doc('Check Docs lint workflow path filters against GitHub glob rules.')]
 docs-lint-paths:
   python3 scripts/test_docs_lint_paths.py
-
-[group('profiles')]
-[doc('Print the strict built-in security profile.')]
-secure-profile-strict:
-  cargo run -p agntcy-shadi-cli -- --profile strict --print-policy
-
-[group('profiles')]
-[doc('Print the balanced built-in security profile.')]
-secure-profile-balanced:
-  cargo run -p agntcy-shadi-cli -- --profile balanced --print-policy
-
-[group('profiles')]
-[doc('Print the connected built-in security profile.')]
-secure-profile-connected:
-  cargo run -p agntcy-shadi-cli -- --profile connected --print-policy
