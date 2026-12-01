@@ -5,10 +5,11 @@
 ignore = [
 	# Marvin Attack, a timing sidechannel in RSA private-key operations, with no
 	# fixed release published. It reaches us through sequoia-openpgp's crypto-rust
-	# backend in shadictl, which only parses certificates and pulls Ed25519 public
-	# keys out of them (identity_command::extract_ed25519_public_key) — shadictl
-	# performs no RSA decryption, so the vulnerable path is never entered. Drop
-	# this entry once rsa ships a constant-time release.
+	# backend, behind shadi_identity's opt-in openpgp feature, which only parses
+	# certificates and pulls Ed25519 public keys out of them
+	# (openpgp::ed25519_public_key) — no RSA decryption is ever performed, so the
+	# vulnerable path is never entered. Drop this entry once rsa ships a
+	# constant-time release.
 	"RUSTSEC-2023-0071",
 	# Timing variability in crypto-bigint operations meant to be constant-time.
 	# Only the 0.5.5 copy is left, pinned by cx448 — which has one published
@@ -22,7 +23,7 @@ ignore = [
 	# database is opened next to a `-wal` file with a mismatched page size —
 	# an information leak a local, unprivileged attacker triggers by planting
 	# that sibling file. Reaches us through rusqlite's bundled-sqlcipher
-	# feature (shadi_credential's vault, shadi_memory's store). The generic
+	# feature (shadi_credential's vault, agent_secrets' Linux store). The generic
 	# fix, libsqlite3-sys >=0.39.0, does not cover this: that feature vendors
 	# SQLite through the separate sqlcipher-src crate, and 0.39.0/0.39.1 (the
 	# latest release) hard-pin sqlcipher-src =419.0.6, which still bundles
@@ -34,7 +35,7 @@ ignore = [
 	# sqlcipher-src >=420.0.0.
 	"RUSTSEC-2026-0459",
 	# Scalar-multiplication bug in curve25519-dalek's AVX-512 backend, reached
-	# here through ed25519-dalek (shadictl, shadi_identity) and x25519-dalek
+	# here through ed25519-dalek (shadi_identity, shadi_credential) and x25519-dalek
 	# (transitively via agntcy-slim-auth). At the locked 4.1.3, the advisory's
 	# own compatibility table says the AVX-512 backend only activates on
 	# nightly rustc with runtime AVX-512 detection; our CI and release builds

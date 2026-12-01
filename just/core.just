@@ -92,18 +92,3 @@ docs-lint-links:
 [doc('Check Docs lint workflow path filters against GitHub glob rules.')]
 docs-lint-paths:
   python3 scripts/test_docs_lint_paths.py
-
-[group('profiles')]
-[doc('Print the strict built-in security profile.')]
-secure-profile-strict:
-  cargo run -p agntcy-shadi-cli -- --profile strict --print-policy
-
-[group('profiles')]
-[doc('Print the balanced built-in security profile.')]
-secure-profile-balanced:
-  cargo run -p agntcy-shadi-cli -- --profile balanced --print-policy
-
-[group('profiles')]
-[doc('Print the connected built-in security profile.')]
-secure-profile-connected:
-  cargo run -p agntcy-shadi-cli -- --profile connected --print-policy
