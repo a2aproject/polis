@@ -3,8 +3,8 @@ use std::time::Duration;
 use base64::Engine;
 use reqwest::Url;
 use serde_json::{json, Value};
-use shadi_credential::{CredentialRecord, CredentialVault, IdpOrigin};
-use shadi_identity::AgentIdentity;
+use polis_credential::{CredentialRecord, CredentialVault, IdpOrigin};
+use polis_identity::AgentIdentity;
 
 /// Every network call the flow makes. Bodies come back parsed whatever the
 /// status: OAuth reports failure as a JSON `error` with a 4xx.
@@ -114,7 +114,7 @@ fn issuer_metadata(http: &dyn Http, idp: &str) -> Result<Value, String> {
 
 /// Exact match apart from one trailing slash.
 fn same_id(a: &str, b: &str) -> bool {
-    shadi_credential::pin_issuer(a) == shadi_credential::pin_issuer(b)
+    polis_credential::pin_issuer(a) == polis_credential::pin_issuer(b)
 }
 
 fn endpoint(origin: &IdpOrigin, doc: &Value, name: &str) -> Result<Url, String> {
@@ -380,7 +380,7 @@ fn login(
 
     let token = poll_token(http, &token_url, args.client_id, &device)?;
 
-    let claims = shadi_credential::check_id_token(
+    let claims = polis_credential::check_id_token(
         &origin,
         &token.id_token,
         &oidc_issuer,
@@ -428,7 +428,7 @@ fn issue_for(
         (None, None) => return Err("the IdP offered no c_nonce".to_string()),
     };
 
-    let proof = shadi_credential::proof_jwt(
+    let proof = polis_credential::proof_jwt(
         identity,
         args.client_id,
         &session.credential_issuer,
@@ -443,14 +443,14 @@ fn issue_for(
     let response = http.post_json(&session.credential_endpoint, &body, &access_token)?;
     let raw = extract_credential(&response)?;
 
-    let parsed = shadi_credential::parse_sd_jwt(&raw).map_err(|err| err.to_string())?;
+    let parsed = polis_credential::parse_sd_jwt(&raw).map_err(|err| err.to_string())?;
     if parsed.agent_did != identity.did() {
         return Err("the issued credential is bound to another key".to_string());
     }
     if !same_id(&parsed.issuer, &session.credential_issuer) {
         return Err("the issued credential names another issuer".to_string());
     }
-    shadi_credential::import(vault, &raw, now()?).map_err(|err| err.to_string())
+    polis_credential::import(vault, &raw, now()?).map_err(|err| err.to_string())
 }
 
 #[cfg(test)]
@@ -494,7 +494,7 @@ mod tests {
     use super::*;
     use base64::Engine;
     use sha2::Digest;
-    use shadi_credential::SqlCipherVault;
+    use polis_credential::SqlCipherVault;
     use std::cell::{Cell, RefCell};
     use std::collections::{HashMap, VecDeque};
 
@@ -1398,7 +1398,7 @@ mod tests {
             report,
             format!("issuer: {IDP}\nusable keys: 1\nwrote: {}", out.display())
         );
-        let mut store = shadi_credential::JwksStore::new();
+        let mut store = polis_credential::JwksStore::new();
         store.add_file(IDP, &out).expect("load");
         assert!(store.key(IDP, Some("a")).is_ok());
     }
@@ -1440,7 +1440,7 @@ mod tests {
         let fake = jwks_fake(config(IDP, CERTS), jwks_doc(json!([ed_key("a")])));
         crate::credential_command::fetch_jwks_file(&fake, IDP, &out).expect("fetch");
 
-        let mut store = shadi_credential::JwksStore::new();
+        let mut store = polis_credential::JwksStore::new();
         store.add_file(IDP, &out).expect("load");
         assert!(store.key(IDP, Some("a")).is_ok());
 

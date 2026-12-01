@@ -1,0 +1,27 @@
+[package]
+name = "agntcy-polis-telemetry"
+version = "0.2.0"
+edition = "2021"
+description = "OpenTelemetry initialization and tracing sinks for SHADI runtimes and tools."
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "polis_telemetry"
+
+[dependencies]
+opentelemetry = "0.33"
+opentelemetry_sdk = "0.33"
+# `reqwest-rustls` turns on reqwest's own rustls feature, which installs the
+# aws-lc-rs provider. Without it the OTLP HTTP exporter panics on the first
+# client build; it used to arrive by feature unification from crates that are
+# no longer in this workspace.
+opentelemetry-otlp = { version = "0.33", features = ["http-proto", "reqwest-blocking-client", "reqwest-rustls"] }
+tracing = "0.1"
+tracing-opentelemetry = "0.34"
+tracing-subscriber = { version = "0.3", features = ["json"] }
+tracing-appender = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

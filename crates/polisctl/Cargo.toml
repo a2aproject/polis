@@ -13,9 +13,9 @@ path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.6", features = ["derive", "env"] }
-agent_secrets = { package = "agntcy-shadi-agent-secrets", version = "0.5.0", path = "../agent_secrets", features = ["onepassword"] }
-shadi_credential = { package = "agntcy-shadi-credential", version = "0.1.0", path = "../shadi_credential" }
-shadi_identity = { package = "agntcy-shadi-identity", version = "0.5.0", path = "../shadi_identity", features = ["openpgp"] }
+polis_secrets = { package = "agntcy-polis-secrets", version = "0.5.0", path = "../polis_secrets", features = ["onepassword"] }
+polis_credential = { package = "agntcy-polis-credential", version = "0.1.0", path = "../polis_credential" }
+polis_identity = { package = "agntcy-polis-identity", version = "0.5.0", path = "../polis_identity", features = ["openpgp"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 bs58 = "0.5"
@@ -37,4 +37,4 @@ reqwest = { version = "0.13", default-features = false, features = ["blocking", 
 # OpenPGP and OpenSSH fixtures for the identity tests.
 sequoia-openpgp = { version = "2.2", default-features = false, features = ["crypto-rust", "allow-experimental-crypto", "allow-variable-time-crypto", "compression-deflate", "compression-bzip2"] }
 ssh-key = { version = "0.6", default-features = false, features = ["alloc", "ed25519"] }
-shadi_credential = { package = "agntcy-shadi-credential", version = "0.1.0", path = "../shadi_credential", features = ["testkit"] }
+polis_credential = { package = "agntcy-polis-credential", version = "0.1.0", path = "../polis_credential", features = ["testkit"] }

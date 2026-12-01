@@ -13,7 +13,7 @@ use std::process::ExitCode;
 #[cfg(test)]
 use std::sync::{Mutex, OnceLock};
 
-use agent_secrets::SecretStore;
+use polis_secrets::SecretStore;
 use base64::Engine as _;
 use clap::{ArgAction, Parser, Subcommand};
 #[cfg(not(test))]
@@ -73,9 +73,9 @@ fn main() -> ExitCode {
 }
 
 /// `InvalidInput` already says the key is absent, so repeating it adds noise.
-pub(crate) fn lookup_failure(message: String, err: &agent_secrets::SecretError) -> String {
+pub(crate) fn lookup_failure(message: String, err: &polis_secrets::SecretError) -> String {
     match err {
-        agent_secrets::SecretError::InvalidInput => message,
+        polis_secrets::SecretError::InvalidInput => message,
         err => format!("{message}: {err}"),
     }
 }
@@ -86,12 +86,12 @@ pub(crate) fn secret_bytes_to_utf8(value: &[u8]) -> Result<String, String> {
 
 #[cfg(not(test))]
 pub(crate) fn open_default_store() -> Box<dyn SecretStore> {
-    agent_secrets::default_store()
+    polis_secrets::default_store()
 }
 
 #[cfg(not(test))]
 pub(crate) fn open_creating_store() -> Box<dyn SecretStore> {
-    agent_secrets::creating_store()
+    polis_secrets::creating_store()
 }
 
 #[cfg(test)]
@@ -122,7 +122,7 @@ pub(crate) fn test_store_put(key: &str, secret: &[u8]) {
 }
 
 #[cfg(test)]
-pub(crate) fn test_store_fail_get(key: &str, err: fn() -> agent_secrets::SecretError) {
+pub(crate) fn test_store_fail_get(key: &str, err: fn() -> polis_secrets::SecretError) {
     test_store::get_failures()
         .lock()
         .expect("test store")
@@ -131,7 +131,7 @@ pub(crate) fn test_store_fail_get(key: &str, err: fn() -> agent_secrets::SecretE
 
 #[cfg(test)]
 mod test_store {
-    use agent_secrets::{SecretError, SecretResult, SecretStore};
+    use polis_secrets::{SecretError, SecretResult, SecretStore};
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
 
@@ -163,7 +163,7 @@ mod test_store {
             Ok(())
         }
 
-        fn get(&self, key: &str) -> SecretResult<agent_secrets::memory::SecretBytes> {
+        fn get(&self, key: &str) -> SecretResult<polis_secrets::memory::SecretBytes> {
             if let Some(make_err) = get_failures()
                 .lock()
                 .map_err(|_| SecretError::StorageFailure)?
@@ -173,7 +173,7 @@ mod test_store {
             }
             let guard = map().lock().map_err(|_| SecretError::StorageFailure)?;
             let value = guard.get(key).ok_or(SecretError::InvalidInput)?.clone();
-            Ok(agent_secrets::memory::SecretBytes::new(value))
+            Ok(polis_secrets::memory::SecretBytes::new(value))
         }
 
         fn delete(&self, key: &str) -> SecretResult<()> {

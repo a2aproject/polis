@@ -122,7 +122,7 @@ The system can be read as four presentation layers:
 
 ### Transport layer
 
-- **Identity**: `shadi_identity` authenticates every SLIM peer with a per-agent
+- **Identity**: `polis_identity` authenticates every SLIM peer with a per-agent
   DID-JWT (`SHADI_SLIM_AUTH=did`) instead of a shared secret; group admission
   is checked against an explicit DID allow-list.
 - **SLIM/A2A**: point-to-point and moderator/participant group sessions
@@ -169,20 +169,20 @@ delivery, and the prompt-injection boundary, see
 
     **Secrets layer**
 
-    - `crates/agent_secrets/src/lib.rs`: `SecretStore` trait, errors, and default store.
-    - `crates/agent_secrets/src/agent.rs`: `AgentSecretAccess` gates reads/writes on verification.
-    - `crates/agent_secrets/src/memory.rs`: `SecretBytes` zeroization wrapper.
-    - `crates/agent_secrets/src/platform`: platform keychain backends.
-    - `crates/agent_secrets/src/platform/macos.rs`: Keychain storage + key registry for listing.
-    - `crates/agent_secrets/src/platform/linux.rs`: encrypted keyring file storage (SQLCipher).
-    - `crates/agent_secrets/src/platform/onepassword.rs`: 1Password backend via `op` CLI.
+    - `crates/polis_secrets/src/lib.rs`: `SecretStore` trait, errors, and default store.
+    - `crates/polis_secrets/src/agent.rs`: `AgentSecretAccess` gates reads/writes on verification.
+    - `crates/polis_secrets/src/memory.rs`: `SecretBytes` zeroization wrapper.
+    - `crates/polis_secrets/src/platform`: platform keychain backends.
+    - `crates/polis_secrets/src/platform/macos.rs`: Keychain storage + key registry for listing.
+    - `crates/polis_secrets/src/platform/linux.rs`: encrypted keyring file storage (SQLCipher).
+    - `crates/polis_secrets/src/platform/onepassword.rs`: 1Password backend via `op` CLI.
     - `crates/shadictl/src/identity_command.rs`: OpenPGP/GPG ingestion and DID derivation commands.
     - `crates/shadictl/src/secrets_command.rs`: secret store list/get helpers.
 
     **Identity derivation**
 
     - `crates/shadictl/src/identity_command.rs`: `derive-agent-did`, `derive-agent-identity`,
-      `verify-agent-identity`, and derivation helpers, delegating to `shadi_identity::AgentIdentity::derive`.
+      `verify-agent-identity`, and derivation helpers, delegating to `polis_identity::AgentIdentity::derive`.
 
     **Sandbox layer**
 

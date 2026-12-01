@@ -48,9 +48,9 @@ dependencies = [
 name = "agntcy-polis-cli"
 version = "0.1.0"
 dependencies = [
- "agntcy-shadi-agent-secrets",
- "agntcy-shadi-credential",
- "agntcy-shadi-identity",
+ "agntcy-polis-credential",
+ "agntcy-polis-identity",
+ "agntcy-polis-secrets",
  "base64 0.23.1",
  "bs58",
  "clap",
@@ -68,39 +68,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "agntcy-polis-did"
+name = "agntcy-polis-credential"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
- "bs58",
- "ed25519-dalek",
- "getrandom 0.4.3",
- "hkdf 0.13.0",
- "pkcs8 0.11.0",
- "serde_json",
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "agntcy-shadi-agent-secrets"
-version = "0.5.0"
-dependencies = [
- "base64 0.23.1",
- "rusqlite",
- "security-framework 2.11.1",
- "security-framework-sys",
- "serde",
- "serde_json",
- "tempfile",
- "zeroize",
-]
-
-[[package]]
-name = "agntcy-shadi-credential"
-version = "0.1.0"
-dependencies = [
- "agntcy-shadi-agent-secrets",
- "agntcy-shadi-identity",
+ "agntcy-polis-identity",
+ "agntcy-polis-secrets",
  "base64 0.23.1",
  "ed25519-dalek",
  "getrandom 0.4.3",
@@ -115,7 +87,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "agntcy-shadi-identity"
+name = "agntcy-polis-did"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "bs58",
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "hkdf 0.13.0",
+ "pkcs8 0.11.0",
+ "serde_json",
+ "sha2 0.11.1",
+]
+
+[[package]]
+name = "agntcy-polis-identity"
 version = "0.5.0"
 dependencies = [
  "agntcy-polis-did",
@@ -135,7 +121,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "agntcy-shadi-telemetry"
+name = "agntcy-polis-secrets"
+version = "0.5.0"
+dependencies = [
+ "base64 0.23.1",
+ "rusqlite",
+ "security-framework 2.11.1",
+ "security-framework-sys",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zeroize",
+]
+
+[[package]]
+name = "agntcy-polis-telemetry"
 version = "0.2.0"
 dependencies = [
  "opentelemetry",

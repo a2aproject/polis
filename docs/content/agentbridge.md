@@ -467,8 +467,8 @@ set.
 register --slim-endpoint 127.0.0.1:47357
   │
   ├─ service.connect()               connect to SLIM node (TLS 1.3)
-  ├─ shadi_identity::require_did_auth_from_env()
-  │    + shadi_identity::create_app() authenticate with this agent's DID
+  ├─ polis_identity::require_did_auth_from_env()
+  │    + polis_identity::create_app() authenticate with this agent's DID
   ├─ app.subscribe()                 subscribe to agntcy/shadi/<key>-a2a (and <name>-a2a)
   ├─ srv.serve()                     start the A2A/SLIMRPC event loop
   │
@@ -553,7 +553,7 @@ usually injected from the secret store with
 `shadictl --inject-keychain agent_keys/<name>/private=SHADI_AGENT_KEY`, so the
 seed never reaches the agent; set only one of the two), plus
 `SLIM_MEMBER_DIDS` — the allow-list of DIDs
-permitted to participate. `shadi_identity::require_did_auth_from_env` enforces
+permitted to participate. `polis_identity::require_did_auth_from_env` enforces
 this: it errors out if `SHADI_SLIM_AUTH` isn't `did`, so `register`,
 `delegate`, and `coordinate` cannot silently fall back to a shared secret.
 

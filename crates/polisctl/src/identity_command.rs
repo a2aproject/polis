@@ -84,7 +84,7 @@ pub(crate) fn run_did_from_github(args: DidFromGitHubArgs) -> Result<(), String>
         }
         GitHubKeyType::Ssh => {
             let listing = fetch_github_ssh_keys(&args.user)?;
-            let vk = shadi_identity::ssh::first_ed25519_in_authorized_keys(&listing)
+            let vk = polis_identity::ssh::first_ed25519_in_authorized_keys(&listing)
                 .map_err(|err| err.to_string())?;
             vk.as_bytes().to_vec()
         }
@@ -394,7 +394,7 @@ pub(crate) fn read_seed_input(
 }
 
 pub(crate) fn build_did_document(pkey: &[u8]) -> Result<(String, String, serde_json::Value), String> {
-    shadi_identity::did_document::ed25519_did_document(pkey).map_err(|err| err.to_string())
+    polis_identity::did_document::ed25519_did_document(pkey).map_err(|err| err.to_string())
 }
 
 pub(crate) fn read_openpgp_input(
@@ -522,9 +522,9 @@ fn github_api_get_gpg_keys(user: &str) -> Result<String, String> {
 }
 
 pub(crate) fn derive_agent_keypair(secret_key: &[u8], agent_name: &str) -> Result<(Vec<u8>, Vec<u8>), String> {
-    // Canonical HKDF agent derivation lives in shadi_identity; delegate so there
+    // Canonical HKDF agent derivation lives in polis_identity; delegate so there
     // is a single did:key derivation code path across the workspace.
-    let id = shadi_identity::AgentIdentity::derive(secret_key, agent_name)
+    let id = polis_identity::AgentIdentity::derive(secret_key, agent_name)
         .map_err(|err| err.to_string())?;
     Ok((
         id.signing_key_bytes().to_vec(),
@@ -533,7 +533,7 @@ pub(crate) fn derive_agent_keypair(secret_key: &[u8], agent_name: &str) -> Resul
 }
 
 pub(crate) fn extract_ed25519_public_key(openpgp_bytes: &[u8]) -> Result<Vec<u8>, String> {
-    shadi_identity::openpgp::ed25519_public_key(openpgp_bytes).map_err(|err| err.to_string())
+    polis_identity::openpgp::ed25519_public_key(openpgp_bytes).map_err(|err| err.to_string())
 }
 
 /// Never a CLI argument: that would be visible via `ps`.
@@ -561,7 +561,7 @@ pub(crate) fn read_ssh_seed_input(
 ) -> Result<Vec<u8>, String> {
     let key_bytes = read_seed_input(label, key_ref, input)?;
     let passphrase = resolve_ssh_passphrase(passphrase_secret)?;
-    let seed = shadi_identity::ssh::seed_from_openssh_private_key(&key_bytes, passphrase.as_deref())
+    let seed = polis_identity::ssh::seed_from_openssh_private_key(&key_bytes, passphrase.as_deref())
         .map_err(|err| err.to_string())?;
     Ok(seed.to_vec())
 }
@@ -574,10 +574,10 @@ pub(crate) fn run_did_from_ssh(args: DidFromSshArgs) -> Result<(), String> {
 
     let vk = if text.contains("OPENSSH PRIVATE KEY") {
         let passphrase = resolve_ssh_passphrase(args.passphrase_secret.as_deref())?;
-        shadi_identity::ssh::verifying_key_from_openssh_private_key(&raw, passphrase.as_deref())
+        polis_identity::ssh::verifying_key_from_openssh_private_key(&raw, passphrase.as_deref())
             .map_err(|err| err.to_string())?
     } else {
-        shadi_identity::ssh::first_ed25519_in_authorized_keys(&text)
+        polis_identity::ssh::first_ed25519_in_authorized_keys(&text)
             .map_err(|err| err.to_string())?
     };
 

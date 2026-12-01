@@ -5,7 +5,7 @@ SHADI MAS is the coordination runtime for a team of agents. The crate is
 discipline, finalization, and the engines that apply a class update.
 
 It does not own transport, identity, sandboxing, or a coding-tool CLI.
-Those stay in SLIM / A2A, `shadi_identity`, `shadictl`, and
+Those stay in SLIM / A2A, `polis_identity`, `shadictl`, and
 [AgentBridge](agentbridge.md). AgentBridge *consumes* this crate
 (`agentbridge coordinate`).
 
