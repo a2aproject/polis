@@ -253,8 +253,8 @@ into `--text`.
 
 | Skill | Folder | When it applies |
 |-------|--------|-----------------|
-| ASSEMBLY | [`skills/assembly/`](../../skills/assembly/SKILL.md) | Hop prints `phase=ASSEMBLY` |
-| CONVERGE | [`skills/converge/`](../../skills/converge/SKILL.md) | Hop prints `phase=CONVERGE` and the class uses a printed local view |
+| ASSEMBLY | [`skills/assembly/`](https://github.com/agntcy/shadi/blob/main/skills/assembly/SKILL.md) | Hop prints `phase=ASSEMBLY` |
+| CONVERGE | [`skills/converge/`](https://github.com/agntcy/shadi/blob/main/skills/converge/SKILL.md) | Hop prints `phase=CONVERGE` and the class uses a printed local view |
 
 The skills carry the instructions, including the table of quantity
 names; a test keeps that table equal to the names each engine accepts.
