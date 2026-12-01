@@ -17,7 +17,12 @@ use slim_config::auth::identity::{
 };
 
 fn mint(agent: &AgentIdentity) -> String {
-    let core: CoreProvider = agent.provider_config(None).unwrap().into();
+    let core: CoreProvider = shadi_identity::config::did_provider_config(
+        &agent.to_pkcs8_pem().unwrap(),
+        &agent.did(),
+        None,
+    )
+    .into();
     core.build_auth_provider()
         .unwrap()
         .get_token()

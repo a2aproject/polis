@@ -13,7 +13,7 @@ use crate::IdentityError;
 const MAGIC: &[u8] = b"SHADI-VP/1";
 
 /// Maximum size of the whole VP layer.
-pub const VP_MAX_BYTES: usize = 8192;
+use polis_did::VP_MAX_BYTES;
 
 const FIELD: &[u8] = b"vp_token: ";
 

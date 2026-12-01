@@ -1,12 +1,14 @@
 [workspace]
 members = [
   "crates/agent_secrets",
+  "crates/polis_did",
   "crates/shadi_identity",
   "crates/shadi_credential",
   "crates/shadi_telemetry"
 ]
 default-members = [
   "crates/agent_secrets",
+  "crates/polis_did",
   "crates/shadi_identity",
   "crates/shadi_credential",
   "crates/shadi_telemetry"

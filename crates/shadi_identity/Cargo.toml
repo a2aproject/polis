@@ -11,6 +11,7 @@ repository.workspace = true
 name = "shadi_identity"
 
 [dependencies]
+polis_did = { package = "agntcy-polis-did", version = "0.1.0", path = "../polis_did" }
 ed25519-dalek = { version = "2.2", features = ["pkcs8", "pem"] }
 pkcs8 = { version = "0.11", features = ["pem"] }
 getrandom = "0.4"
