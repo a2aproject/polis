@@ -1,9 +1,9 @@
-# Contributing to SHADI
+# Contributing to polis
 
 :balloon: Thanks for your help improving the project! We are so happy to have
 you!
 
-There are opportunities to contribute to SHADI at any level. It doesn't matter if
+There are opportunities to contribute to polis at any level. It doesn't matter if
 you are just getting started with Rust or are the most weathered expert, we can
 use your help.
 
@@ -22,7 +22,7 @@ please join us!
 For any issue, there are fundamentally three ways an individual can contribute:
 
 1. By opening the issue for discussion: For instance, if you believe that you
-   have discovered a bug in SHADI, creating a new issue in [the agntcy/shadi
+   have discovered a bug in polis, creating a new issue in [the agntcy/polis
    issue tracker][issue] is the way to report it.
 
 2. By helping to triage the issue: This can be done by providing
@@ -33,9 +33,9 @@ For any issue, there are fundamentally three ways an individual can contribute:
 3. By helping to resolve the issue: Typically this is done either in the form of
    demonstrating that the issue reported is not a problem after all, or more
    often, by opening a Pull Request that changes some bit of something in
-   SHADI in a concrete and reviewable manner.
+   polis in a concrete and reviewable manner.
 
-[issue]: https://github.com/agntcy/shadi/issues
+[issue]: https://github.com/agntcy/polis/issues
 
 **Anybody can participate in any stage of contribution**. We urge you to
 participate in the discussion around bugs and participate in reviewing PRs.
@@ -48,11 +48,11 @@ having problems, you can [open a discussion] asking for help.
 In exchange for receiving help, we ask that you contribute back a documentation
 PR that helps others avoid the problems that you encountered.
 
-[open a discussion]: https://github.com/agntcy/shadi/discussions/new
+[open a discussion]: https://github.com/agntcy/polis/discussions/new
 
 ### Submitting a Bug Report
 
-When opening a new issue in the SHADI issue tracker, you will be presented
+When opening a new issue in the polis issue tracker, you will be presented
 with a basic template that should be filled in. If you believe that you have
 uncovered a bug, please fill out this form, following the template to the best
 of your ability. Do not worry if you cannot answer every detail, just fill in
@@ -92,12 +92,12 @@ In the majority of cases, issues are resolved by opening a Pull Request. The
 process for opening and reviewing a Pull Request is similar to that of opening
 and triaging issues, but carries with it a necessary review and approval
 workflow that ensures that the proposed changes meet the minimal quality and
-functional guidelines of the SHADI project.
+functional guidelines of the polis project.
 
 ## Pull Requests
 
 Pull Requests are the way concrete changes are made to the code, documentation,
-and dependencies in the SHADI repository.
+and dependencies in the polis repository.
 
 Even tiny pull requests (e.g., one character pull request fixing a typo in API
 documentation) are greatly appreciated. Before making a large change, it is
@@ -127,52 +127,24 @@ docs, Markdown, or the lint configs.
 ## Releasing crates
 
 Rust crate releases are driven by `.github/workflows/release-rust.yml` using
-`release-plz`.
+`release-plz`, on every push to `main`.
 
-- Public workspace crates are published to crates.io from the `main` branch
-   release job.
-- The release job requires the repository secret `CARGO_REGISTRY_TOKEN` and
-   fails early if the token is missing.
-- Non-publishable workspace members such as `shadi_demo_bot` are excluded from
-   release-plz so they do not generate release tags or publish attempts.
-- `.github/workflows/shadictl-binaries.yml` builds and packages `shadictl` for
-   the primary release targets on every PR and `main` push: Linux
-   `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`, macOS
-   `aarch64-apple-darwin` and `x86_64-apple-darwin`, and Windows
-   `x86_64-pc-windows-msvc`.
-- `.github/workflows/release-rust.yml` uploads `.tar.gz` or `.zip` archives
-   plus `.sha256` checksum files to each published `agntcy-shadi-cli-v*`
-   GitHub release in the same workflow run that `release-plz` uses to create
-   the release.
-- The hosted Linux installer at `https://agntcy.github.io/shadi/install.sh`
-   is sourced from `docs/install.sh` and consumes the released Linux archives
-   `shadictl-v<version>-x86_64-unknown-linux-gnu.tar.gz` or
-   `shadictl-v<version>-aarch64-unknown-linux-gnu.tar.gz` plus their `.sha256`
-   sidecars.
-- The Linux installer resolves the latest published `agntcy-shadi-cli-v*`
-   release automatically unless `SHADI_VERSION` is set, so normal CLI releases
-   do not require a per-release installer update. Only changes to asset names,
-   supported Linux targets, or the hosting location require updates to
-   `docs/content/install.sh` and `docs/content/install.md`.
-- WinGet publication uses the released Windows archive
-   `shadictl-v<version>-x86_64-pc-windows-msvc.zip` plus its `.sha256` sidecar
-   as the source of truth for the WinGet installer manifest.
-- `scripts/render_winget_manifests.py` renders the WinGet version,
-   default-locale, and installer manifests for `AGNTCY.shadictl` directly from
-   a released `agntcy-shadi-cli-v*` tag.
-- `.github/workflows/winget-manifests.yml` can be run manually with a release
-   tag, and `.github/workflows/release-rust.yml` calls it automatically after
-   the release assets are uploaded so WinGet publication tracks CLI releases.
-- When the repository secrets `PROJECT_APP_ID` and `PROJECT_APP_KEY` are
-   configured, `.github/workflows/winget-manifests.yml` authenticates as the
-   project GitHub App bot, expects an existing `agntcy/winget-pkgs` fork of
-   `microsoft/winget-pkgs`, branches from the latest `upstream/master`, commits
-   the generated manifests, and opens or updates the upstream PR. Without those
-   secrets, the workflow still uploads the generated manifest tree as an
-   artifact for manual submission.
-- `.github/workflows/homebrew-formula.yml` opens or updates a follow-up PR that
-   refreshes `Formula/shadictl.rb` when an `agntcy-shadi-cli-v*` release is
-   published.
+- `release-pr` opens a pull request that bumps versions and writes the
+   changelog. Merging that pull request is what starts a release.
+- `release` then publishes the bumped crates to crates.io and tags them.
+   Publication uses crates.io Trusted Publishing: the job exchanges its GitHub
+   OIDC token for a short-lived registry token, so no `CARGO_REGISTRY_TOKEN` is
+   stored in this repository. Each crate name needs a trusted-publisher entry
+   on crates.io naming this repository and `release-rust.yml`.
+- Trusted Publishing cannot create a crate, so the first version of each new
+   name has to be published once by hand with an API token. Dependencies must
+   already be on crates.io, which fixes the order: `agntcy-polis-did`,
+   `agntcy-polis-secrets` and `agntcy-polis-telemetry` first, then
+   `agntcy-polis-identity`, then `agntcy-polis-credential`, then
+   `agntcy-polis-cli`.
+- All six crates publish from here; nothing is excluded in `release-plz.toml`.
+- No binaries are built or attached to a release. `polisctl` is installed with
+   `cargo install agntcy-polis-cli`.
 
 ## Developer's Certificate of Origin
 
@@ -198,9 +170,9 @@ git commit --amend --signoff
 
 ```
 
-### Performing spellcheck on SHADI codebase
+### Performing spellcheck on polis codebase
 
-You can perform spell-check on SHADI codebase. For details of how to use the
+You can perform spell-check on polis codebase. For details of how to use the
 spellcheck tool, feel free to visit
 
 https://github.com/drahnr/cargo-spellcheck
@@ -320,7 +292,7 @@ however, will stay intact on the Pull Request page.
 
 **Any agentcy community member is welcome to review any pull request**.
 
-All SHADI contributors who choose to review and provide feedback on Pull
+All polis contributors who choose to review and provide feedback on Pull
 Requests have a responsibility to both the project and the individual making the
 contribution. Reviews and feedback must be helpful, insightful, and geared
 towards improving the contribution as opposed to simply blocking it. If there
@@ -347,8 +319,8 @@ perfect grammar, or exact style matches. Do not succumb to that temptation.
 
 Focus first on the most significant aspects of the change:
 
-1. Does this change make sense for SHADI?
-2. Does this change make SHADI better, even if only incrementally?
+1. Does this change make sense for polis?
+2. Does this change make polis better, even if only incrementally?
 3. Are there clear bugs or larger scale issues that need attending to?
 4. Is the commit message readable and correct? If it contains a breaking change
    is it clear enough?
@@ -364,7 +336,7 @@ Specific performance optimization techniques, coding styles and conventions
 change over time. The first impression you give to a new contributor never does.
 
 Nits (requests for small changes that are not essential) are fine, but try to
-avoid stalling the Pull Request. Most nits can typically be fixed by the SHADI
+avoid stalling the Pull Request. Most nits can typically be fixed by the polis
 Collaborator landing the Pull Request but they can also be an opportunity for
 the contributor to learn a bit more about the project.
 
@@ -379,8 +351,8 @@ with the appropriate reason to keep the conversation flow concise and relevant.
 
 Be aware that *how* you communicate requests and reviews in your feedback can
 have a significant impact on the success of the Pull Request. Yes, we may land
-a particular change that makes SHADI better, but the individual might just not
-want to have anything to do with SHADI ever again. The goal is not just having
+a particular change that makes polis better, but the individual might just not
+want to have anything to do with polis ever again. The goal is not just having
 good code.
 
 ### Abandoned or Stalled Pull Requests
