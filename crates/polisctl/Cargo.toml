@@ -1,0 +1,40 @@
+[package]
+name = "agntcy-polis-cli"
+version = "0.1.0"
+edition = "2021"
+description = "polisctl: identity, trust and credential operations for POLIS."
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "polisctl"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "env"] }
+agent_secrets = { package = "agntcy-shadi-agent-secrets", version = "0.5.0", path = "../agent_secrets", features = ["onepassword"] }
+shadi_credential = { package = "agntcy-shadi-credential", version = "0.1.0", path = "../shadi_credential" }
+shadi_identity = { package = "agntcy-shadi-identity", version = "0.5.0", path = "../shadi_identity", features = ["openpgp"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+bs58 = "0.5"
+base64 = "0.23"
+ed25519-dalek = { version = "2.2", features = ["rand_core"] }
+hkdf = "0.13"
+sha2 = "0.11"
+zeroize = "1.8"
+tracing = "0.1"
+# Atomic writes in credential_command, so a real dependency rather than dev-only.
+tempfile = "3.27"
+# `form` is what credential_issue posts the OID4VCI token request with. It is
+# feature-gated, and shadictl never asked for it: another crate in that
+# workspace did, and feature unification supplied it. Asking here keeps this
+# crate standing on its own manifest.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls", "form"] }
+
+[dev-dependencies]
+# OpenPGP and OpenSSH fixtures for the identity tests.
+sequoia-openpgp = { version = "2.2", default-features = false, features = ["crypto-rust", "allow-experimental-crypto", "allow-variable-time-crypto", "compression-deflate", "compression-bzip2"] }
+ssh-key = { version = "0.6", default-features = false, features = ["alloc", "ed25519"] }
+shadi_credential = { package = "agntcy-shadi-credential", version = "0.1.0", path = "../shadi_credential", features = ["testkit"] }

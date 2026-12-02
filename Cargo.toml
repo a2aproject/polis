@@ -2,6 +2,7 @@
 members = [
   "crates/agent_secrets",
   "crates/polis_did",
+  "crates/polisctl",
   "crates/shadi_identity",
   "crates/shadi_credential",
   "crates/shadi_telemetry"
@@ -9,6 +10,7 @@ members = [
 default-members = [
   "crates/agent_secrets",
   "crates/polis_did",
+  "crates/polisctl",
   "crates/shadi_identity",
   "crates/shadi_credential",
   "crates/shadi_telemetry"
