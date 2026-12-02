@@ -1,6 +1,6 @@
 use super::*;
 
-use shadi_credential::{CredentialRecord, CredentialVault, Disclosure, VaultBackend};
+use polis_credential::{CredentialRecord, CredentialVault, Disclosure, VaultBackend};
 
 pub(crate) fn run_credential_command(cli: CredentialCli) -> ExitCode {
     if let CredentialCommand::FetchJwks { idp, out } = &cli.command {
@@ -32,7 +32,7 @@ fn open_vault(cli: &CredentialCli) -> Result<Box<dyn CredentialVault>, String> {
     let backend = choose_backend(
         cli.backend.as_deref(),
         cli.db.is_some() || cli.key.is_some(),
-        shadi_credential::default_backend,
+        polis_credential::default_backend,
     )?;
 
     // Resolving the key unlocks the database, so only do it for the backend
@@ -43,7 +43,7 @@ fn open_vault(cli: &CredentialCli) -> Result<Box<dyn CredentialVault>, String> {
         VaultBackend::Keychain => None,
     };
 
-    shadi_credential::default_vault(backend, cli.db.as_deref(), key.as_deref())
+    polis_credential::default_vault(backend, cli.db.as_deref(), key.as_deref())
         .map_err(|err| err.to_string())
 }
 
@@ -132,7 +132,7 @@ pub(crate) fn handle_credential_command(
                 .map_err(|_| "system clock is before the unix epoch".to_string())?
                 .as_secs() as i64;
             let record =
-                shadi_credential::import(vault, &raw, now).map_err(|err| err.to_string())?;
+                polis_credential::import(vault, &raw, now).map_err(|err| err.to_string())?;
             span.record("credential.id", &field::display(&record.id));
             Ok(json!({
                 "status": "imported",
@@ -179,7 +179,7 @@ pub(crate) fn fetch_jwks_file(
 ) -> Result<String, String> {
     let (issuer, doc) = crate::credential_issue::fetch_jwks(http, idp)?;
     let text = doc.to_string();
-    let mut store = shadi_credential::JwksStore::new();
+    let mut store = polis_credential::JwksStore::new();
     store
         .add_json(&issuer, &text)
         .map_err(|err| err.to_string())?;
@@ -274,8 +274,8 @@ fn report_issue_results(results: &[(String, Result<CredentialRecord, String>)]) 
 fn agent_identities(
     prefix: &str,
     agents: &[String],
-) -> Result<Vec<(String, shadi_identity::AgentIdentity)>, String> {
-    let mut identities: Vec<(String, shadi_identity::AgentIdentity)> = Vec::new();
+) -> Result<Vec<(String, polis_identity::AgentIdentity)>, String> {
+    let mut identities: Vec<(String, polis_identity::AgentIdentity)> = Vec::new();
     for name in agents {
         if identities.iter().all(|(seen, _)| seen != name) {
             identities.push((name.clone(), agent_identity(prefix, name)?));
@@ -309,9 +309,9 @@ fn issue_report(results: &[(String, Result<CredentialRecord, String>)]) -> Strin
 /// Under DID auth it is the key agentbridge signs with, derived from
 /// `SLIM_HUMAN_SEED`: a credential bound to any other key is refused by the
 /// listener, since the envelope signer must be the credential holder.
-fn agent_identity(prefix: &str, agent: &str) -> Result<shadi_identity::AgentIdentity, String> {
+fn agent_identity(prefix: &str, agent: &str) -> Result<polis_identity::AgentIdentity, String> {
     if did_auth_selected() {
-        return shadi_identity::agent_identity_from_env(agent).map_err(|err| err.to_string());
+        return polis_identity::agent_identity_from_env(agent).map_err(|err| err.to_string());
     }
     let name = format!("{prefix}/{agent}/private");
     let secret = open_default_store()
@@ -321,11 +321,11 @@ fn agent_identity(prefix: &str, agent: &str) -> Result<shadi_identity::AgentIden
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(encoded)
         .map_err(|_| format!("the secret {name} is not base64"))?;
-    shadi_identity::AgentIdentity::from_signing_key_slice(&bytes)
+    polis_identity::AgentIdentity::from_signing_key_slice(&bytes)
         .map_err(|_| format!("the secret {name} is not a 32-byte signing key"))
 }
 
-/// The mode test of [`shadi_identity::agent_identity_from_env`], which has no
+/// The mode test of [`polis_identity::agent_identity_from_env`], which has no
 /// public predicate of its own. Issuance needs no `SLIM_MEMBER_DIDS`, so
 /// `did_auth_from_env` would demand more than this command uses.
 fn did_auth_selected() -> bool {
@@ -392,10 +392,10 @@ fn summarise(record: &CredentialRecord, disclose: bool) -> CredentialSummary {
 /// Only a format this binary knows how to read is parsed; the vault stores
 /// others verbatim and nothing here may assume they are SD-JWT.
 fn disclosures(record: &CredentialRecord) -> Result<Vec<Disclosure>, String> {
-    if record.format != shadi_credential::SD_JWT_FORMAT {
+    if record.format != polis_credential::SD_JWT_FORMAT {
         return Err(format!("unsupported format {}", record.format));
     }
-    shadi_credential::parse_sd_jwt(&record.raw)
+    polis_credential::parse_sd_jwt(&record.raw)
         .map(|parsed| parsed.disclosures)
         .map_err(|err| err.to_string())
 }
@@ -451,7 +451,7 @@ fn format_summaries(summaries: &[CredentialSummary]) -> String {
 mod tests {
     use super::*;
     use sha2::Digest;
-    use shadi_credential::SqlCipherVault;
+    use polis_credential::SqlCipherVault;
 
     fn vault() -> SqlCipherVault {
         let file = tempfile::NamedTempFile::new().expect("tempfile");
@@ -520,7 +520,7 @@ mod tests {
     }
 
     fn import_fixture(vault: &dyn CredentialVault) -> String {
-        shadi_credential::import(vault, &fixture(), 1_000)
+        polis_credential::import(vault, &fixture(), 1_000)
             .expect("import")
             .id
     }
@@ -703,7 +703,7 @@ mod tests {
     fn disclosed_json(disclosures: &[Value]) -> Value {
         let vault = vault();
         let raw = fixture_with(disclosures);
-        let id = shadi_credential::import(&vault, &raw, 1_000)
+        let id = polis_credential::import(&vault, &raw, 1_000)
             .expect("import")
             .id;
         let shown = handle_credential_command(
@@ -737,13 +737,13 @@ mod tests {
             json!(["c2FsdA", "groups", "admins"]),
             json!(["c2FsdA", "groups", "auditors"]),
         ]);
-        assert!(shadi_credential::import(&vault, &raw, 1_000).is_err());
+        assert!(polis_credential::import(&vault, &raw, 1_000).is_err());
     }
 
     #[test]
     fn a_credential_with_no_disclosures_lists_no_claims() {
         let vault = vault();
-        shadi_credential::import(&vault, &fixture_without_disclosures(), 1_000).expect("import");
+        polis_credential::import(&vault, &fixture_without_disclosures(), 1_000).expect("import");
 
         let output = handle_credential_command(&list(), &vault).expect("list");
         assert!(output.contains("claims:    (none)"), "{output}");
@@ -797,7 +797,7 @@ mod tests {
     #[test]
     fn list_renders_a_missing_exp_as_never() {
         let vault = vault();
-        let mut record = shadi_credential::import(&vault, &fixture(), 1_000).expect("import");
+        let mut record = polis_credential::import(&vault, &fixture(), 1_000).expect("import");
         record.expires_at = None;
         vault.put(&record).expect("put");
 
@@ -879,13 +879,13 @@ mod tests {
         let _members = ScopedEnvVar::unset("SLIM_MEMBER_DIDS");
         let b64 = base64::engine::general_purpose::STANDARD;
         test_store_put("did_mode/avatar/private", b64.encode([3u8; 32]).as_bytes());
-        let stored = shadi_identity::AgentIdentity::from_signing_key_slice(&[3u8; 32])
+        let stored = polis_identity::AgentIdentity::from_signing_key_slice(&[3u8; 32])
             .expect("stored key")
             .did();
 
         for mode in ["did", "DID"] {
             let _auth = ScopedEnvVar::set("SHADI_SLIM_AUTH", mode);
-            let expected = shadi_identity::agent_identity_from_env("avatar")
+            let expected = polis_identity::agent_identity_from_env("avatar")
                 .expect("agentbridge identity")
                 .did();
             let got = agent_identity("did_mode", "avatar").expect("derived").did();
@@ -913,7 +913,7 @@ mod tests {
         let expected: Vec<(&str, String)> = ["avatar", "claude-code"]
             .into_iter()
             .map(|name| {
-                let id = shadi_identity::AgentIdentity::derive(TEST_HUMAN_SEED.as_bytes(), name)
+                let id = polis_identity::AgentIdentity::derive(TEST_HUMAN_SEED.as_bytes(), name)
                     .expect("derive");
                 (name, id.did())
             })
@@ -1282,7 +1282,7 @@ mod tests {
     #[test]
     fn resolve_credential_key_names_a_missing_keyring() {
         let name = "credential-command-tests/no-keyring";
-        crate::test_store_fail_get(name, || agent_secrets::SecretError::StoreNotFound);
+        crate::test_store_fail_get(name, || polis_secrets::SecretError::StoreNotFound);
         let cli = CredentialCli {
             key_name: name.to_string(),
             ..cli(None, None, list())

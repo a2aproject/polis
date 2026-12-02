@@ -65,7 +65,7 @@ Most applications integrate SHADI in three layers:
 
 ## Rust API
 
-The Rust integration surface lives in `agent_secrets`.
+The Rust integration surface lives in `polis_secrets`.
 
 ### Core traits and types
 
@@ -82,7 +82,7 @@ The Rust integration surface lives in `agent_secrets`.
 ### Example: verify then access secrets
 
 ```rust
-use agent_secrets::{AgentSecretAccess, AgentVerifier, SecretError, SessionContext};
+use polis_secrets::{AgentSecretAccess, AgentVerifier, SecretError, SessionContext};
 
 struct AllowVerifier;
 
@@ -97,7 +97,7 @@ impl AgentVerifier for AllowVerifier {
 }
 
 fn main() -> Result<(), SecretError> {
-    let store = agent_secrets::default_store();
+    let store = polis_secrets::default_store();
     let verifier = AllowVerifier;
     let access = AgentSecretAccess::new(store.as_ref(), &verifier);
 

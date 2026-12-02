@@ -16,7 +16,7 @@ use ed25519_dalek::{SigningKey, VerifyingKey};
 use pkcs8::LineEnding;
 
 /// The largest VP-layer frame, and so the budget a presentation must fit.
-/// Lives here because both the framing and `shadi_credential` size themselves
+/// Lives here because both the framing and `polis_credential` size themselves
 /// against it.
 pub const VP_MAX_BYTES: usize = 8192;
 

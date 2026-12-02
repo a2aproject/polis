@@ -134,7 +134,7 @@ database, unlocked with the password in the file named by
 `SHADI_KEYRING_PASSWORD_FILE`. It needs no D-Bus or daemon, so it works
 headless and in containers. Without that variable the store is unavailable.
 
-- The keyring defaults to `~/.shadi/keyring/agent_secrets.db`
+- The keyring defaults to `~/.shadi/keyring/polis_secrets.db`
   (`SHADI_KEYRING_PATH` overrides it), outside the home directories the
   Compatibility profile grants (`~/.config`, `~/.local`, `~/.cache`).
 - Relative paths are rejected, so the keyring can't land in a granted working
@@ -319,7 +319,7 @@ Controls:
 - SLIM peers authenticate with a per-agent DID (`SHADI_SLIM_AUTH=did`, and
   `SLIM_HUMAN_SEED` or one agent's key in `SHADI_AGENT_KEY`), verified against an explicit `SLIM_MEMBER_DIDS`
   allow-list — shared secrets are not accepted for agentbridge listeners
-  (`shadi_identity::require_did_auth_from_env` rejects anything else). See the
+  (`polis_identity::require_did_auth_from_env` rejects anything else). See the
   [Secure Agent Group Demo](demos/did-agent-group.md) for the full admission
   model. This decides *who* may send a task.
 - Transport is mutually authenticated with SLIMRPC over TLS; keep the CA bundle
