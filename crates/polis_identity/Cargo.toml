@@ -2,7 +2,7 @@
 name = "agntcy-polis-identity"
 version = "0.5.0"
 edition = "2021"
-description = "Ed25519 did:key agent identity primitives for SHADI."
+description = "Ed25519 did:key agent identity primitives for polis."
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true

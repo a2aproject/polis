@@ -36,10 +36,11 @@ export SHADI_KEYRING_PATH=/path/to/polis_secrets.db           # optional
   every call fail with `StorageFailure`, and so does having neither `HOME` nor
   `SHADI_KEYRING_PATH` set. Without the password file nothing else is looked
   at, so a relative `HOME` alone still gives `NotSupported`.
-- `secrets backend` in `shadictl shell` shows whether the keyring is
-  configured and where its files are.
-- Only key provisioning (`shadictl put-key`, `derive-agent-identity` and
-  `derive-agent-did`) creates the keyring, through `creating_store()`. Until
+- `secrets backend` in `shadictl shell` (agntcy/shadi) shows whether the
+  keyring is configured and where its files are.
+- Only key provisioning (`shadictl put-key` in agntcy/shadi, and `polisctl
+  derive-agent-identity` / `derive-agent-did`) creates the keyring, through
+  `creating_store()`. Until
   it exists, calls return `StoreNotFound`; only `put` creates it, so a
   `delete` on a missing keyring does not.
 - The store counts as available whenever `SHADI_KEYRING_PASSWORD_FILE` is set,
