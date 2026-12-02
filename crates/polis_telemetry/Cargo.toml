@@ -2,7 +2,7 @@
 name = "agntcy-polis-telemetry"
 version = "0.2.0"
 edition = "2021"
-description = "OpenTelemetry initialization and tracing sinks for SHADI runtimes and tools."
+description = "OpenTelemetry initialization and tracing sinks for polis runtimes and tools."
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
