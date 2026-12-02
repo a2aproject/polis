@@ -89,7 +89,7 @@ docs-lint-links:
   # Only this repository's own URLs resolve to local files. Links to
   # agntcy/shadi and agntcy/agentbridge name other repositories now and are
   # excluded in lychee.toml rather than fetched; see the note there.
-  lychee --include-fragments --remap "https://github\.com/agntcy/polis/(?:blob|tree)/main/(.*) file://$PWD/\$1" 'docs/content/**/*.md'
+  lychee --include-fragments --remap "https://github\.com/agntcy/polis/(?:blob|tree)/main/(.*) file://$PWD/\$1" 'docs/content/**/*.md' 'README.md' 'CONTRIBUTING.md' 'SECURITY.md' 'CODE_OF_CONDUCT.md' 'CONTRIBUTORS.md' 'MAINTAINERS.md' 'crates/*/README.md'
 
 [group('docs')]
 [doc('Check Docs lint workflow path filters against GitHub glob rules.')]

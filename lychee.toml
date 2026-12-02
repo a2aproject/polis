@@ -18,6 +18,9 @@ exclude_loopback = true
 exclude = [
   "^https://github\\.com/agntcy/shadi/(blob|tree)/",
   "^https://github\\.com/agntcy/agentbridge/(blob|tree)/",
+  # The workspace Slack answers unauthenticated requests with 403; it is a
+  # sign-in wall, not a dead link.
+  "^https://agntcy\\.slack\\.com",
 ]
 
 max_retries = 3
