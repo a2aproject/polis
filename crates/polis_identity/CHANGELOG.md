@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/agntcy/polis/compare/agntcy-polis-identity-v0.5.0...agntcy-polis-identity-v0.5.1) - 2026-12-03
+
+### Other
+
+- *(polis_identity)* drop the stale SLIM comments ([#34](https://github.com/agntcy/polis/pull/34))
+
 ## [0.5.0](https://github.com/agntcy/shadi/compare/agntcy-shadi-identity-v0.4.0...agntcy-shadi-identity-v0.5.0) - 2026-11-30
 
 ### Added
