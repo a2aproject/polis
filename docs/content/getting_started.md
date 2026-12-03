@@ -1,167 +1,101 @@
 # Getting Started
 
-This guide is the fastest path from a fresh checkout to a working SHADI run.
-It focuses on one outcome: confirm that the workspace builds, the sandbox
-launcher works, and the runtime is ready for a real agent workflow.
+This walks an identity from a human key to a derived agent DID, and checks the
+derivation. Nothing here touches the network or the keychain, so it is safe to
+run on a throwaway key first.
 
-## Overview
+Build the CLI if you have not already — see [Install the CLI](install.md).
 
-By the end of this guide, you will have:
+## 1. Name the human
 
-- built the workspace
-- inspected the effective sandbox policy
-- run a command through `shadictl`
-- prepared the identity and secret flow used by the rest of the docs
-
-## Before You Begin
-
-If you only need the released CLI on Linux, install it with the hosted bash
-installer:
+Any Ed25519 key works. If you want one just for this walkthrough:
 
 ```bash
-curl -fsSL https://agntcy.github.io/shadi/install.sh | bash
+ssh-keygen -t ed25519 -N '' -C 'demo@example' -f ./human_ed25519
 ```
 
-For version pinning or install path overrides, see [Install the CLI](install.md).
-
-If you only need the released CLI on macOS, install it with Homebrew:
+Turn it into a DID document:
 
 ```bash
-brew tap agntcy/shadi https://github.com/agntcy/shadi
-brew install agntcy/shadi/shadictl
+polisctl did-from-ssh --in ./human_ed25519.pub --out human.did.json
 ```
 
-Use the source-build path below if you are developing SHADI or need unreleased
-changes from the workspace.
+```text
+Wrote DID Document: human.did.json
+DID: did:key:z6Mki8eYBBCE7z7QJkqPdw6HSaEYKGJ52f3qcuSWf3tRm1Za
+```
 
-Install the local tooling SHADI expects:
-
-- Rust stable with Cargo
-- `just` for the common repo tasks
-- `mkdocs` if you want to preview the docs site locally
-
-!!! note
-
-    If you only want to validate the launcher and CLI path, you do not need to
-    configure the full SecOps demo yet. That comes later in [Operations](operations.md).
-
-## Build the Workspace
-
-Build the workspace with either Cargo directly or the repo task runner.
-
-=== "Cargo"
-
-    ```bash
-    cargo build
-    ```
-
-=== "Just"
-
-    ```bash
-    just build
-    ```
-
-## Inspect the Launcher Policy
-
-SHADI resolves sandbox policy before process start. That is the key runtime
-property to keep in mind while reading the rest of the documentation.
+The DID is a function of the key, not of the file it came from. Running the
+same command against the *private* half prints the same DID:
 
 ```bash
-cargo run -p agntcy-shadi-cli -- --profile balanced --print-policy
+polisctl did-from-ssh --in ./human_ed25519 --out human-from-private.did.json
 ```
 
-Use these defaults as your baseline:
+If the human's key is published on GitHub, `did-from-github --key-type ssh`
+reads it with no token at all, which is what lets a third party check a DID
+against the account claiming it.
 
-- `strict`: local workspace only, network blocked
-- `balanced`: workspace access, network blocked (on macOS/Linux, the minimal
-  platform profile supplies only the runtime reads needed to start common
-  tooling — no implicit root read allowlist)
-- `connected`: balanced plus network access
-
-!!! info
-
-    For the full policy model, profile merge rules, compiled OS defaults,
-    `--deny`, and macOS `/private` aliases, continue to
-    [Sandbox and Policies](sandbox.md).
-
-## Run Your First Sandboxed Command
-
-Launch a trivial command with explicit local access:
+## 2. Derive an agent
 
 ```bash
-cargo run -p agntcy-shadi-cli -- \
-  --allow . \
-  --read / \
-  --net-block \
-  -- \
-  /usr/bin/env echo "hello from shadi"
+polisctl derive-agent-identity \
+  --source ssh \
+  --in ./human_ed25519 \
+  --name reviewer \
+  --out-dir ./identities \
+  --no-store
 ```
 
-This confirms three things:
+```text
+Wrote DID Document: ./identities/reviewer.did.json
+Agent: reviewer
+DID: did:key:z6MkkBApVw8mersZ3nW995Xujrf7qLMXN4nKDgGdqVCTe6fR
+```
 
-- the CLI is resolving policy correctly
-- the sandbox launcher is functional on your host
-- the runtime path is ready for a real agent command
+`--no-store` keeps the derived key out of the secret store — right for a
+throwaway identity, wrong for one you intend to use again. Drop it, and the
+key is stored under `--prefix` (default `agent_keys`).
 
-## Understand Secret Delivery Policy
+## 3. See that it is derivation, not generation
 
-SHADI now resolves secret-delivery policy at launch time in addition to the
-filesystem and network sandbox.
+Run step 2 again, unchanged. The DID is identical — the agent's name is a
+function of the human key and the agent name, so it survives losing the file:
 
-The current secret-delivery model has three distinct paths:
+```text
+DID: did:key:z6MkkBApVw8mersZ3nW995Xujrf7qLMXN4nKDgGdqVCTe6fR
+```
 
-- `--inject-keychain` and `process_inject_keychain`: explicit env disclosure to the launched process.
-- `process_trusted_secret`: process-scoped trusted delivery to the launched process.
-- `process_secret_policy`: action-based rules such as `delegate-to-child`, where SHADI delivers the secret directly to a verified child tool on Unix/macOS without disclosing it to the parent.
+Change only the name, and you get a different agent:
 
-For the full model, including exact-program matching, nonce-bound trusted-secret
-protocols, and policy-file examples, continue to [Sandbox and Policies](sandbox.md)
-and [CLI Reference](cli.md).
+```bash
+polisctl derive-agent-identity --source ssh --in ./human_ed25519 \
+  --name planner --out-dir ./identities --no-store
+```
 
-## Prepare Identity and Secrets
+```text
+DID: did:key:z6MkmV8wYMpDD9Q41YPPDiihJXybMBkMfkvkCwzQ5HncLf4W
+```
 
-SHADI is most useful when the runtime can derive agent identity and gate secret
-access on verified sessions.
+That is the property the rest of POLIS is built on: an agent DID is evidence
+about which human it came from, and anyone with the human's public key can
+re-derive it and check.
 
-=== "Store Human Identity Material"
+## 4. Check a stored identity
 
-    ```bash
-    cargo run -p agntcy-shadi-cli -- \
-      put-key --key human/gpg --in /path/to/human-secret.asc
-    ```
+Once an identity *is* stored (step 2 without `--no-store`),
+`verify-agent-identity` re-runs the derivation and compares it against what is
+held:
 
-=== "Derive an Agent Identity"
+```bash
+polisctl verify-agent-identity --source ssh --in ./human_ed25519 --name reviewer
+```
 
-    ```bash
-    cargo run -p agntcy-shadi-cli -- \
-      derive-agent-identity \
-      --source gpg \
-      --human-secret human/gpg \
-      --name agent-a \
-      --prefix agents
-    ```
+Add `--require-human-binding` to fail unless the agent is bound to a human
+identity rather than merely derivable from one.
 
-!!! note
+## Next steps
 
-    If you need the full identity lifecycle, DID verification flow, or Rust
-    integration surface, continue to [API Guide](api_integration.md).
-
-## Next Steps
-
-After the first successful sandboxed command, choose the track that matches your goal.
-
-- Run the end-to-end local demo: [Operations](operations.md)
-- Integrate SHADI into an agent or app: [API Guide](api_integration.md)
-- Review the system model before deploying: [Architecture](architecture.md)
-- Coordinate a team of agents: [SHADI MAS](shadi-mas.md) and [ASSEMBLY and CONVERGE](assembly-converge.md)
-
-## Recommended Reading Order
-
-If you want a practical progression through the docs, use this sequence:
-
-1. [Getting Started](getting_started.md)
-2. [Sandbox and Policies](sandbox.md)
-3. [Operations](operations.md)
-4. [Security Notes](security.md)
-5. [SHADI MAS](shadi-mas.md)
-6. [CLI Reference](cli.md)
+- [CLI Reference](cli.md) — every command and flag, including the credential vault.
+- [Architecture](architecture.md) — which crate does what.
+- [Security Notes](security.md) — what this does and does not prove.

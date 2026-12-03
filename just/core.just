@@ -86,9 +86,7 @@ docs-lint-markdown:
 [group('docs')]
 [doc('Check published Markdown links with lychee.')]
 docs-lint-links:
-  # Only this repository's own URLs resolve to local files. Links to
-  # agntcy/shadi and agntcy/agentbridge name other repositories now and are
-  # excluded in lychee.toml rather than fetched; see the note there.
+  # Only this repository's own URLs resolve to local files.
   lychee --include-fragments --remap "https://github\.com/agntcy/polis/(?:blob|tree)/main/(.*) file://$PWD/\$1" 'docs/content/**/*.md' 'README.md' 'CONTRIBUTING.md' 'SECURITY.md' 'CODE_OF_CONDUCT.md' 'CONTRIBUTORS.md' 'MAINTAINERS.md' 'crates/*/README.md'
 
 [group('docs')]

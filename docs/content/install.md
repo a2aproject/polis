@@ -1,111 +1,49 @@
 # Install the CLI
 
-This page covers the supported released-install flows for `shadictl`.
+`polisctl` is built from source. POLIS has cut no releases yet: there are no
+prebuilt archives, no Homebrew formula and no WinGet manifest, and the
+`agntcy-polis-*` crates are not on crates.io. That first publish is tracked in
+[agntcy/polis#7](https://github.com/agntcy/polis/issues/7).
 
-## Linux
+## Requirements
 
-Install the latest released `shadictl` with a single command:
+The toolchain is pinned in `rust-toolchain.toml` (currently 1.100.0); the
+workspace MSRV is 1.98. `rustup` picks the pinned toolchain up automatically
+inside a checkout.
 
-```bash
-curl -fsSL https://agntcy.github.io/shadi/install.sh | bash
-```
+Some commands need platform support:
 
-The installer currently supports these published Linux release archives:
+- **OpenPGP input** (`did-from-gpg`, `derive-agent-did` with a GPG source)
+  reads an exported key file. It does not shell out to `gpg`.
+- **Secret storage** uses the OS keychain. On Linux that is a Secret Service
+  provider; on macOS, the login keychain.
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-
-For each install, it downloads the matching release archive and its `.sha256`
-sidecar from the published `agntcy-shadi-cli-v*` GitHub release, verifies the
-archive checksum, and only then installs `shadictl`.
-
-## Install Paths
-
-By default, the installer chooses a writable binary directory:
-
-- non-root: `${XDG_BIN_HOME:-$HOME/.local/bin}`
-- root: `/usr/local/bin`
-
-To install somewhere else, set `SHADI_INSTALL_DIR` on the `bash` side of the
-pipeline:
+## Build
 
 ```bash
-curl -fsSL https://agntcy.github.io/shadi/install.sh | env SHADI_INSTALL_DIR="$HOME/bin" bash
+git clone https://github.com/agntcy/polis
+cd polis
+cargo build --release -p agntcy-polis-cli
 ```
 
-If the target directory is not already on `PATH`, the installer prints the
-export command needed to add it.
-
-## Pinning and Upgrades
-
-With no version override, rerunning the installer upgrades `shadictl` to the
-latest published CLI release.
-
-To install or downgrade to a specific release, set `SHADI_VERSION`:
+The binary lands at `target/release/polisctl`. Put it on `PATH`, or run it
+through cargo:
 
 ```bash
-curl -fsSL https://agntcy.github.io/shadi/install.sh | env SHADI_VERSION=0.1.1 bash
+cargo run -p agntcy-polis-cli -- --help
 ```
 
-`SHADI_VERSION` accepts `0.1.1`, `v0.1.1`, or the full release tag
-`agntcy-shadi-cli-v0.1.1`.
-
-The installer replaces the existing `shadictl` binary in place. If the archive
-download or checksum validation fails, the existing binary is left untouched.
-
-## Verifying release signatures
-
-Every release archive is signed keylessly with [cosign](https://docs.sigstore.dev/)
-during the release workflow, producing a `<archive>.sigstore.json` bundle
-alongside the `.sha256` checksum. The install script only checks the
-checksum; the signature is for anyone who wants to confirm the archive was
-actually built by this repository's release workflow, not just that the
-bytes match what the release page lists.
+## Check it
 
 ```bash
-cosign verify-blob \
-  --bundle shadictl-vX.Y.Z-<target>.zip.sigstore.json \
-  --certificate-identity-regexp 'https://github.com/agntcy/shadi/\.github/workflows/release-rust\.yml@.*' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  shadictl-vX.Y.Z-<target>.zip
+polisctl --help
 ```
 
-A successful verification prints `Verified OK`.
-
-## Environment Overrides
-
-These environment variables are supported by the installer:
-
-- `SHADI_VERSION`: install a specific published CLI release instead of the latest one.
-- `SHADI_INSTALL_DIR`: install `shadictl` into a specific directory.
-- `SHADI_RELEASE_API_URL`: advanced override for the latest-release metadata endpoint.
-- `SHADI_RELEASE_DOWNLOAD_BASE_URL`: advanced override for the release asset base URL.
-
-The two advanced overrides are primarily useful for mirrors, staging, and local
-validation of the installer script.
-
-## macOS and Windows
-
-On macOS, install the released CLI with Homebrew:
-
-```bash
-brew tap agntcy/shadi https://github.com/agntcy/shadi
-brew install agntcy/shadi/shadictl
-```
-
-On Windows, once the matching manifest has landed in the default WinGet source,
-install or upgrade with:
-
-```powershell
-winget install --id AGNTCY.shadictl -e
-winget upgrade --id AGNTCY.shadictl -e
-```
-
-`shadictl` needs nothing else installed: OpenSSL is built into the Windows
-binary, and the Visual C++ runtime it needs is declared as a WinGet dependency.
+It should list `credential`, `did-from-gpg`, `did-from-github`,
+`did-from-ssh`, `derive-agent-did`, `derive-agent-identity` and
+`verify-agent-identity`.
 
 ## Next steps
 
-Once `shadictl` is installed, continue to [Getting Started](getting_started.md)
-to build from source, inspect the sandbox policy, and run your first
-sandboxed command.
+- [Getting Started](getting_started.md) — derive an agent identity.
+- [CLI Reference](cli.md) — every command and flag.
