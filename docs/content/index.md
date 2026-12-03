@@ -37,6 +37,8 @@ credentials for software agents, in a few small Rust crates and one CLI.
 
 ## See it work
 
+<div class="polis-sample" markdown>
+
 Derive an agent's identity from a human key. The same key and the same name
 give the same DID every time, so anyone who holds the human's public key can
 check the result.
@@ -65,6 +67,8 @@ DID: did:key:z6MkmV8wYMpDD9Q41YPPDiihJXybMBkMfkvkCwzQ5HncLf4W
 
 The [full walkthrough](getting_started.md) takes a few minutes. It touches
 neither the network nor the keychain.
+
+</div>
 
 ## What POLIS gives you
 
