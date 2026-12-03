@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/agntcy/polis/compare/agntcy-polis-telemetry-v0.2.0...agntcy-polis-telemetry-v0.2.1) - 2026-12-03
+
+### Other
+
+- docs site updates ([#37](https://github.com/agntcy/polis/pull/37))
+
 ## [0.2.0](https://github.com/agntcy/shadi/compare/agntcy-shadi-telemetry-v0.1.3...agntcy-shadi-telemetry-v0.2.0) - 2026-10-16
 
 ### Other
