@@ -3,6 +3,7 @@
 [![CI](https://github.com/agntcy/polis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agntcy/polis/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/agntcy/polis/branch/main/graph/badge.svg)](https://codecov.io/gh/agntcy/polis)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agntcy/polis/badge)](https://scorecard.dev/viewer/?uri=github.com/agntcy/polis)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17382/badge)](https://www.bestpractices.dev/projects/17382)
 
 **POLIS** — POlicy Layer for the Internet of agentS — is who an agent is and
 what it may prove. It holds the identity and trust layer that the other two
