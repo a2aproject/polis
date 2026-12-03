@@ -14,4 +14,5 @@ credential.
 ## Storage
 
 The vault is backed by the keyring from [`polis_secrets`](../polis_secrets).
-Set `SHADI_CREDENTIAL_BACKEND=sqlcipher` to keep it in SQLCipher instead.
+Set `SHADI_CREDENTIAL_BACKEND=sqlcipher` to keep it in SQLCipher instead. The
+`SHADI_` prefix predates the split and is kept for now.

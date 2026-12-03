@@ -1,4 +1,4 @@
-/* Copyright SHADI Contributors */
+/* Copyright AGNTCY Contributors */
 /* SPDX-License-Identifier: Apache-2.0 */
 
 /* Grid card enhancements: single-link stretch targets. */

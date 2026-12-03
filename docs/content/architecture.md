@@ -36,7 +36,8 @@ and verifiable presentations.
 
 The derivation is HKDF-SHA256 with salt `shadi-agent-derive`, the human key
 material as input, and the agent name as info — producing the 32-byte Ed25519
-seed that becomes the agent's `did:key`.
+seed that becomes the agent's `did:key`. The salt keeps its pre-split name,
+because changing it would change every DID.
 
 ### `agntcy-polis-credential`
 

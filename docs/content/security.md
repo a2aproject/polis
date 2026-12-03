@@ -16,14 +16,17 @@ shelling out to `gpg`.
 
 ## Agent key derivation
 
-SHADI derives local agent keys from human identity material using:
+POLIS derives local agent keys from human identity material using:
 
 - KDF: `HKDF-SHA256`
 - Salt: `shadi-agent-derive`
 - IKM: human source bytes — see the sources below
 - Info: agent name
 
-The 32-byte HKDF output becomes an Ed25519 private key seed. SHADI stores the
+The salt keeps the name it had before the split. It is part of the
+derivation: changing it changes every derived DID, so it must not be renamed.
+
+The 32-byte HKDF output becomes an Ed25519 private key seed. POLIS stores the
 derived public key and computes `did:key` from that key.
 
 ### Human identity sources
@@ -86,7 +89,7 @@ flowchart LR
 ```
 
 1. Human identity material is imported or derived.
-2. SHADI stores agent keys, DIDs, and optional provenance bindings in the secret store.
+2. POLIS stores agent keys, DIDs, and optional provenance bindings in the secret store.
 3. Session verification gates later reads.
 4. The SQLCipher memory key is retrieved through the same secret-control path rather than living in plaintext config.
 
@@ -148,6 +151,10 @@ Create the password from random bytes and keep it private, for example
 `(umask 077; head -c 32 /dev/urandom | base64 > keyring-password)`.
 
 ## 1Password backend
+
+The names below, such as the `SHADI_` variable prefix, the `shadi` tag and
+the `shadi` vault, are the names used before the split. They are kept so
+that stored items still resolve.
 
 When `SHADI_SECRET_BACKEND=onepassword` is set, secrets are stored in a
 1Password vault instead of the OS keychain. The backend shells out to the `op`
