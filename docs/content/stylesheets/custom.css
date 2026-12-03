@@ -447,3 +447,158 @@ body:has(.polis-not-found) .md-footer__inner {
   color: rgb(3, 20, 43);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
+/* ----------------------------------------------------------------------------
+   Landing page (docs/content/index.md)
+---------------------------------------------------------------------------- */
+
+.md-typeset .polis-hero {
+  margin: 0 0 2.5rem;
+  padding: 3.5rem 1.5rem 3rem;
+  text-align: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-default-bg-color--light);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .polis-hero {
+  background: rgb(0, 42, 77);
+  border-color: rgba(251, 175, 70, 0.25);
+}
+
+/* The title sizes this box, and the mark fills it: as wide as the title. */
+.md-typeset .polis-hero__title {
+  display: table;
+  margin: 0 auto 0.25rem;
+}
+
+.md-typeset .polis-hero__mark {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 0.6rem;
+  color: var(--md-typeset-a-color);
+}
+
+.md-typeset .polis-hero h1 {
+  margin: 0 -0.04em 0 0;
+  font-size: clamp(3rem, 9vw, 5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  background: var(
+    --polis-hero-gradient,
+    linear-gradient(
+      101.5deg,
+      rgb(251, 171, 44) 0%,
+      rgb(24, 122, 220) 53%,
+      rgb(0, 20, 43) 100%
+    )
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .polis-hero h1 {
+  background: linear-gradient(
+    101.5deg,
+    rgb(251, 171, 44) 0%,
+    rgb(120, 180, 240) 60%,
+    rgb(227, 227, 227) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.md-typeset .polis-hero__tagline {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--md-typeset-a-color);
+}
+
+.md-typeset .polis-hero__lede {
+  max-width: 36rem;
+  margin: 0 auto 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.md-typeset .polis-hero .md-button {
+  margin: 0.25rem 0.2rem;
+  color: var(--md-typeset-a-color);
+  border-color: var(--md-typeset-a-color);
+}
+
+.md-typeset .polis-hero .md-button:hover,
+.md-typeset .polis-hero .md-button:focus-visible {
+  color: var(--md-default-bg-color);
+  background-color: var(--md-typeset-a-color);
+  border-color: var(--md-typeset-a-color);
+}
+
+.md-typeset .polis-hero .md-button--primary {
+  color: #fff;
+  background-color: var(--md-typeset-a-color);
+}
+
+.md-typeset .polis-hero .md-button--primary:hover,
+.md-typeset .polis-hero .md-button--primary:focus-visible {
+  color: var(--md-typeset-a-color);
+  background-color: transparent;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .polis-hero .md-button--primary {
+  color: rgb(3, 20, 43);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .polis-hero .md-button:hover,
+[data-md-color-scheme="slate"] .md-typeset .polis-hero .md-button:focus-visible {
+  color: rgb(3, 20, 43);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .polis-hero .md-button--primary:hover,
+[data-md-color-scheme="slate"] .md-typeset .polis-hero .md-button--primary:focus-visible {
+  color: var(--md-typeset-a-color);
+}
+
+/* Card grids on the landing page: even height, a lift on hover. */
+.md-typeset .grid.cards > ul > li {
+  border: 1px solid rgba(2, 81, 175, 0.25);
+  border-radius: 0.5rem;
+  background: var(--md-default-bg-color--lightest);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  border-color: rgba(251, 175, 70, 0.3);
+  background: rgb(0, 42, 77);
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.12);
+}
+
+/* Landing page has no sidebars, so let the content use the width. */
+.md-content:has(.polis-hero) {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+.md-typeset .polis-hero .headerlink,
+.md-content:has(.polis-hero) .md-content__button {
+  display: none;
+}
+
+/* Four cards make a 2x2 grid, and one column on narrow screens. */
+.md-content:has(.polis-hero) .md-typeset .grid.cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-content:has(.polis-hero) .md-typeset .grid.cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

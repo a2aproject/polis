@@ -1,51 +1,175 @@
-# POLIS
+---
+title: POLIS
+hide:
+  - navigation
+  - toc
+---
 
-**POlicy Layer for the Internet of agentS** — who an agent is, and what it may
-prove.
+<div class="polis-hero" markdown>
 
-POLIS holds the identity and trust layer: `did:key` identities, the trust
-policy that decides which of them to believe, and the verifiable credentials
-they present. It depends on neither of its consumers.
-[shadi](https://github.com/agntcy/shadi) confines what runs on a host;
-[agentbridge](https://github.com/agntcy/agentbridge) connects agents across
-hosts. Both sit on polis, and neither sits on the other.
+<div class="polis-hero__title">
+
+<svg class="polis-hero__mark" viewBox="0 0 240 82" role="img" aria-label="A temple pediment: a triangle over a row of columns" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M49 45 L120 21 L191 45 Z" fill="currentColor" fill-opacity="0.1" stroke="none"/>
+  <path d="M8 50 L120 12 L232 50 Z" stroke-width="3"/>
+  <path d="M49 45 L120 21 L191 45 Z" stroke-width="1.5"/>
+  <path d="M8 50 H232 M12 58 H228" stroke-width="2.5"/>
+  <path d="M30 62 V74 M75 62 V74 M120 62 V74 M165 62 V74 M210 62 V74" stroke-width="6" stroke-linecap="butt"/>
+  <path d="M14 78 H226" stroke-width="3"/>
+</svg>
+
+<h1>POLIS</h1>
+
+</div>
+
+<p class="polis-hero__tagline">POlicy Layer for the Internet of agentS</p>
+
+<p class="polis-hero__lede">
+Who an agent is, and what it may prove. Identity, trust policy and
+credentials for software agents, in a few small Rust crates and one CLI.
+</p>
+
+[Get started](getting_started.md){ .md-button .md-button--primary }
+[Read the overview](overview.md){ .md-button }
+[View on GitHub](https://github.com/agntcy/polis){ .md-button }
+
+</div>
+
+## See it work
+
+Derive an agent's identity from a human key. The same key and the same name
+give the same DID every time, so anyone who holds the human's public key can
+check the result.
+
+```bash
+polisctl derive-agent-identity --source ssh --in ./human_ed25519 \
+  --name reviewer --out-dir ./identities --no-store
+```
+
+```text
+Wrote DID Document: ./identities/reviewer.did.json
+Agent: reviewer
+DID: did:key:z6MkkBApVw8mersZ3nW995Xujrf7qLMXN4nKDgGdqVCTe6fR
+```
+
+Change only the name, and you get a different agent:
+
+```bash
+polisctl derive-agent-identity --source ssh --in ./human_ed25519 \
+  --name planner --out-dir ./identities --no-store
+```
+
+```text
+DID: did:key:z6MkmV8wYMpDD9Q41YPPDiihJXybMBkMfkvkCwzQ5HncLf4W
+```
+
+The [full walkthrough](getting_started.md) takes a few minutes. It touches
+neither the network nor the keychain.
+
+## What POLIS gives you
 
 <div class="grid cards" markdown>
 
 - **Name an agent**
 
     An Ed25519 key, its `did:key` encoding, and a DID document anyone can
-    check. Derived deterministically from a human identity, so an agent's
-    name is traceable to the person who runs it.
+    check. The key is derived from a human identity, so an agent's name is
+    traceable to the person who runs it.
 
     [Getting Started](getting_started.md)
 
 - **Decide whom to believe**
 
-    Bindings, grants, trust anchors and proof freshness — the policy that
-    turns a presented identity into an admitted one.
+    Bindings, grants, trust anchors and proof freshness. This is the policy
+    that turns a presented identity into an admitted one.
 
     [Architecture](architecture.md)
 
 - **Carry a credential**
 
     An SD-JWT VC holder and verifier, a DCQL query engine, release policy and
-    a local vault. Claim names are listable; claim values are disclosed only
+    a local vault. Claim names can be listed. Claim values are disclosed only
     on purpose.
 
     [CLI Reference](cli.md#polisctl-credential)
 
-- **Build on it**
+- **Keep secrets safe**
 
-    Five library crates and one CLI, published as `agntcy-polis-*`.
+    Keychain-backed storage that releases a secret only to a caller that has
+    verified its identity first.
 
-    [Library Guide](api_integration.md)
+    [Security Notes](security.md)
 
 </div>
 
-## Where this came from
+## Where it fits
 
-This repository was split out of [shadi](https://github.com/agntcy/shadi) and
-carries its full history. The identity and credential commands that used to
-live in `shadictl` are `polisctl`'s now. Progress on the three-way split is
-tracked in [agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
+POLIS holds the identity and trust layer. It depends on neither of its
+consumers.
+
+```mermaid
+graph BT
+  polis["<b>POLIS</b><br/>who an agent is,<br/>what it may prove"]
+  shadi["<b>shadi</b><br/>confines what runs<br/>on a host"]
+  bridge["<b>agentbridge</b><br/>connects agents<br/>across hosts"]
+
+  shadi --> polis
+  bridge --> polis
+```
+
+[shadi](https://github.com/agntcy/shadi) and
+[agentbridge](https://github.com/agntcy/agentbridge) both sit on polis, and
+neither sits on the other. Because polis depends on neither, a consumer can
+swap either one out and keep the identity layer.
+
+## Build on it
+
+Five library crates and one CLI, published as `agntcy-polis-*`. The two leaves
+depend on nothing else in the workspace.
+
+| Crate | What it holds |
+|---|---|
+| `agntcy-polis-did` | An Ed25519 identity, its `did:key` encoding and the JWKS. A leaf. |
+| `agntcy-polis-identity` | Derivation, bindings, grants, trust anchors and proof freshness. |
+| `agntcy-polis-credential` | SD-JWT VC holder and verifier, DCQL, release policy and the vault. |
+| `agntcy-polis-secrets` | Keychain-backed secret storage with access verification. A leaf. |
+| `agntcy-polis-telemetry` | OpenTelemetry initialisation and tracing sinks. A leaf. |
+| `agntcy-polis-cli` | The `polisctl` command line over the crates above. |
+
+See the [Library Guide](api_integration.md) to use the crates directly.
+
+## Status
+
+!!! note "Early days"
+
+    POLIS was split out of [shadi](https://github.com/agntcy/shadi) and
+    carries its full history. It has cut no releases yet, so `polisctl` is
+    [built from source](install.md) for now. Progress on the three-way split
+    is tracked in [agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
+
+## Where to go next
+
+<div class="grid cards" markdown>
+
+- **New here**
+
+    Read the [Overview](overview.md), then
+    [install the CLI](install.md) and follow
+    [Getting Started](getting_started.md).
+
+- **Integrating**
+
+    Start with the [Library Guide](api_integration.md) and the
+    [Architecture](architecture.md) page.
+
+- **Reviewing security**
+
+    Read the [Security Notes](security.md) for what POLIS does and does not
+    prove.
+
+- **Contributing**
+
+    Join the [community](community.md) and read
+    [CONTRIBUTING.md](https://github.com/agntcy/polis/blob/main/CONTRIBUTING.md).
+
+</div>
