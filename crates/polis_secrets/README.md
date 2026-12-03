@@ -20,6 +20,9 @@ An encrypted keyring file: a SQLCipher database (SQLite with AES-256 page
 encryption), unlocked with a password from a file. It needs no D-Bus, no daemon
 and no login session, so it also works headless and in containers.
 
+The `SHADI_` variable prefix and the `~/.shadi` path predate the split. They
+are kept so that existing keyrings still resolve.
+
 ```bash
 export SHADI_KEYRING_PASSWORD_FILE=/path/to/keyring-password  # required
 export SHADI_KEYRING_PATH=/path/to/polis_secrets.db           # optional

@@ -61,7 +61,7 @@
         "cargo"
       ],
       "matchPackageNames": [
-        "/^agntcy-shadi/"
+        "/^agntcy-polis/"
       ],
       "enabled": false
     },
