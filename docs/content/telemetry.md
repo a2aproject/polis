@@ -1,26 +1,40 @@
 # Telemetry
 
-SHADI uses OpenTelemetry spans to trace core runtime activity and SecOps workflows.
-Telemetry is opt-in and only enabled when an exporter or console output is configured.
+`agntcy-polis-telemetry` is the OpenTelemetry setup every POLIS consumer
+shares. It is opt-in: with no exporter and no console flag configured, it is a
+no-op and nothing touches the network.
 
-## Environment Variables
+## What it installs
 
-The core runtime (shadictl), agentbridge, and the SecOps agent
-respect the standard OpenTelemetry variables below.
+Two entry points, either called once per process:
 
-- `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP/HTTP endpoint for trace export.
-  - Example: `http://localhost:4318`
-- `OTEL_SERVICE_NAME`: Override the service name reported by SHADI components.
-  - Defaults: `shadi-core` (shadictl) and `agentbridge` (every agentbridge command).
-- `SHADI_OTEL_CONSOLE`: Set to `1` to print spans to stdout when no OTLP endpoint is set.
-  agentbridge ignores it: its console output follows `RUST_LOG`.
-- `SHADI_OTEL_FILE`: Write JSON trace logs to a local file (one JSON object per line).
+- **`init(service_name)`** — builds a complete subscriber: console output,
+  OTLP export when configured, and a JSON trace file when configured.
+- **`layers(service_name)`** — for a binary that builds its own subscriber and
+  wants only the export layers. Returns `None` when neither OTLP nor a trace
+  file is configured.
 
-## Local Collector Setup
+Export is batched on its own thread, so ending a span never blocks inside an
+async reactor. Because it is batched, queued spans are lost if the process
+simply exits — call **`shutdown()`** on the way out to flush and stop the
+exporter.
 
-You can run a local OpenTelemetry Collector and point SHADI to it.
+## Environment variables
 
-Example `otelcol.yaml`:
+| Variable | Effect |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP/HTTP base endpoint, e.g. `http://localhost:4318` |
+| `OTEL_SERVICE_NAME` | Overrides the reported service name |
+| `SHADI_OTEL_CONSOLE` | Set to `1` to print spans to stdout when no OTLP endpoint is set |
+| `SHADI_OTEL_FILE` | Write JSON trace records to a file, one object per line |
+
+`OTEL_EXPORTER_OTLP_ENDPOINT` is a base URL per the OpenTelemetry spec; the
+signal path is completed internally, so a bare base endpoint works.
+
+The `SHADI_` prefix predates the split. Renaming is
+[agntcy/shadi#481](https://github.com/agntcy/shadi/issues/481).
+
+## A local collector
 
 ```yaml
 receivers:
@@ -38,49 +52,23 @@ service:
       exporters: [logging]
 ```
 
-Run the collector:
-
 ```bash
 otelcol --config otelcol.yaml
-```
-
-Then set the endpoint and launch SHADI:
-
-```bash
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-export OTEL_SERVICE_NAME=shadi-core
-shadictl --policy ./policy.json -- echo "hello"
 ```
 
-## Local Trace Files
+Any process that calls `init` then exports to it.
 
-To write trace logs directly to disk, set `SHADI_OTEL_FILE`:
+## Consumers
 
-```bash
-export SHADI_OTEL_FILE=.shadi/traces.jsonl
-shadictl --policy ./policy.json -- echo "hello"
-```
-
-You can inspect the logs with `shadictl`:
-
-`--file` is a flag on `trace` itself, so it comes before the subcommand:
-
-```bash
-shadictl trace --file .shadi/traces.jsonl list --limit 50
-shadictl trace --file .shadi/traces.jsonl list --name shadi.sandbox.run
-shadictl trace --file .shadi/traces.jsonl summary
-```
-
-## Notes
-
-- When `OTEL_EXPORTER_OTLP_ENDPOINT` is unset and `SHADI_OTEL_CONSOLE` is not enabled,
-  tracing is a no-op.
-- agentbridge exports spans at `info` and above, whatever `RUST_LOG` says; its console
-  output keeps `RUST_LOG`, `warn` by default.
-- Service naming is standardized under the `service.namespace=shadi` resource attribute
-  so core runtime and SecOps spans can be correlated.
+The crate is shared, so spans from different products correlate: service
+naming is standardised under the `service.namespace=shadi` resource
+attribute. [shadi](https://github.com/agntcy/shadi) documents its own `trace`
+command for reading a local trace file, and
+[agentbridge](https://github.com/agntcy/agentbridge) documents how its
+listeners export.
 
 ## Next steps
 
-- See the full `trace` command reference in the [CLI Reference](cli.md).
-- Return to the operator workflow in [Operations](operations.md).
+- [Library Guide](api_integration.md) — wiring the crate into a binary.
+- [Architecture](architecture.md) — where telemetry sits.

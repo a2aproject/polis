@@ -43,7 +43,7 @@ SHOULD_TRIGGER = [
 ]
 
 SHOULD_SKIP = [
-    ["crates/shadi_identity/src/lib.rs"],
+    ["crates/polis_identity/src/lib.rs"],
     ["Cargo.toml"],
     ["Cargo.lock"],
     [".github/workflows/ci.yml"],

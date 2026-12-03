@@ -1,85 +1,58 @@
-# API and Integration Guide
+# Library Guide
 
-This guide describes SHADI APIs and integration patterns for applications.
+The `agntcy-polis-*` crates are usable directly, without `polisctl`. Most
+integrations touch two of them: `polis_identity` to establish who an agent is,
+and `polis_secrets` to gate what it may read.
 
-## Quickstart flow
+## The shape of an integration
 
-```bash
-# 1) Fetch human public key from GitHub and store DID artifacts.
-cargo run -p agntcy-shadi-cli -- did-from-github --user alice --out human.did.json
+1. **Provision identities** — derive agent keys and DIDs from a human source.
+2. **Verify a session** — validate a DID or verifiable-credential
+   presentation, and record the outcome.
+3. **Gate secret access** — release secrets only to a session that verified.
 
-# 2) Store the human OpenPGP secret key locally.
-cargo run -p agntcy-shadi-cli -- put-key --key human/gpg --in /path/to/human-secret.asc
+Step 1 is usually done once, ahead of time, with the CLI. Steps 2 and 3 are
+what your process does at run time.
 
-# 3) Derive agent identities and keys.
-cargo run -p agntcy-shadi-cli -- derive-agent-did --secret human/gpg --name agent-a --prefix agents
-```
-
-```mermaid
-flowchart LR
-  A[GitHub GPG public key] --> B[did-from-github]
-  B --> C[Human DID + DID doc]
-  D[Local OpenPGP secret key] --> E[put-key]
-  E --> F[Secret store: human/gpg]
-  F --> G[derive-agent-did]
-  G --> H[Agent keys + DIDs]
-  H --> I[Secret store: agents/*]
-```
-
-## Listing context and long-term memory
-
-To list secrets stored for an app or agent, use `shadictl`:
+## Provisioning identities
 
 ```bash
-cargo run -p agntcy-shadi-cli -- --list-keychain --list-prefix agents/
-cargo run -p agntcy-shadi-cli -- --list-keychain --list-prefix apps/
+polisctl derive-agent-identity --source ssh --in ~/.ssh/id_ed25519 \
+  --name reviewer --out-dir ./identities
 ```
 
-Avoid printing secret values. Pass key names to helpers that resolve secrets
-inside SHADI.
-
-To list or search long-term memory in the encrypted SQLCipher store, use the
-`shadictl memory` helper so keys stay in SHADI:
-
-```bash
-cargo run -p agntcy-shadi-cli -- memory list \
-  --db "${SHADI_TMP_DIR:-./.tmp}/shadi-memory.db" \
-  --key-name shadi/memory/sqlcipher_key \
-  --scope app --limit 50
-```
-
-```bash
-cargo run -p agntcy-shadi-cli -- memory search \
-  --db "${SHADI_TMP_DIR:-./.tmp}/shadi-memory.db" \
-  --key-name shadi/memory/sqlcipher_key \
-  --scope app --query policy --limit 10
-```
-
-## Integration overview
-
-Most applications integrate SHADI in three layers:
-
-1. **Identity and session verification**: validate a DID/VC presentation.
-2. **Secrets access**: gate reads and writes to the secret store.
-3. **Sandbox execution** (optional): run agents with OS-level restrictions.
+Without `--no-store`, the derived key is written to the secret store under
+`--prefix` (default `agent_keys`), where `polis_secrets` can find it. See
+[Getting Started](getting_started.md) for the full walkthrough and
+[CLI Reference](cli.md) for every flag.
 
 ## Rust API
 
-The Rust integration surface lives in `polis_secrets`.
+The integration surface lives in `polis_secrets`.
 
 ### Core traits and types
 
-- `SecretStore`: storage backend (platform keychain by default).
-- `AgentVerifier`: verifies a session before secret access, and each A2A
-  request before it is sent (`verify_request`, which defaults to `verify`).
-- `SessionContext`: session metadata used by `AgentVerifier`.
-- `RequestContext`: one A2A request as `verify_request` sees it: a locally
+- `SecretStore` — storage backend (platform keychain by default).
+- `AgentVerifier` — verifies a session before secret access, and each request
+  before it is sent.
+- `SessionContext` — session metadata the verifier judges.
+- `RequestContext` — one request as `verify_request` sees it: a locally
   generated `evaluation_id`, the sender-chosen message id, the destination
   DID, and the message text only when the verifier's `wants_content` is true.
-- `AgentSecretAccess`: gatekeeper for per-session secret access.
-- `SecretBytes`: zeroizing wrapper for secret material.
+- `AgentSecretAccess` — the gatekeeper for per-session secret access.
+- `SecretBytes` — zeroizing wrapper for secret material.
 
-### Example: verify then access secrets
+`AgentVerifier` has one required method:
+
+```rust
+fn verify(&self, session: &SessionContext) -> SecretResult<()>;
+```
+
+`verify_request` defaults to calling `verify`, so a verifier that only judges
+the session keeps working unchanged. `wants_content` is `false` by default, so
+message text is never copied into checks that do not read it.
+
+### Verify, then access
 
 ```rust
 use polis_secrets::{AgentSecretAccess, AgentVerifier, SecretError, SessionContext};
@@ -113,129 +86,49 @@ fn main() -> Result<(), SecretError> {
 }
 ```
 
-### SessionContext fields
+`SecretResult<T>` is an alias for `Result<T, SecretError>`, so either spelling
+works in an impl.
 
-`SessionContext` includes:
+### `SessionContext` fields
 
-- `agent_id`: logical agent identifier
-- `session_id`: per-session identifier
-- `verified`: whether verification succeeded
-- `claims`: list of DID/VC claims
-- `did`: the session's derived agent DID, if identity verification set one
+- `agent_id` — logical agent identifier
+- `session_id` — per-session identifier
+- `verified` — whether verification succeeded
+- `claims` — DID/VC claims
+- `did` — the session's derived agent DID, if identity verification set one
 
-Your verifier should set `verified` after validating a DID/VC presentation.
-
-## Key provisioning for agents
-
-Use `shadictl` to ingest OpenPGP keys and derive agent DIDs without invoking
-OS `gpg`:
-
-```bash
-cargo run -p agntcy-shadi-cli -- \
-  put-key --key human/gpg --in /path/to/human-secret.asc
-
-cargo run -p agntcy-shadi-cli -- \
-  derive-agent-did --secret human/gpg --name agent-a --prefix agents
-```
-
-Generated keys and DID artifacts are stored under:
-
-- `agents/agent-a/private`
-- `agents/agent-a/public`
-- `agents/agent-a/did`
-- `agents/agent-a/diddoc`
-
-## End-to-end flow: GitHub GPG identity to agent DIDs
-
-This flow starts from a human's GitHub GPG identity and produces a collection
-of agent DIDs and key material stored in the SHADI secret store.
-
-1. Fetch the public OpenPGP key from GitHub and create a DID document:
-
-    ```bash
-    cargo run -p agntcy-shadi-cli -- \
-      did-from-github --user alice --out human.did.json
-    ```
-
-    This stores the human DID and DID document under:
-
-    - `github/alice/did`
-    - `github/alice/diddoc`
-
-2. Import the human OpenPGP secret key locally (private material never comes
-from GitHub):
-
-    ```bash
-    cargo run -p agntcy-shadi-cli -- \
-      put-key --key human/gpg --in /path/to/human-secret.asc
-    ```
-
-3. Derive agent identities and keys from the human secret key:
-
-    ```bash
-    cargo run -p agntcy-shadi-cli -- \
-      derive-agent-did --secret human/gpg --name agent-a --prefix agents
-
-    cargo run -p agntcy-shadi-cli -- \
-      derive-agent-did --secret human/gpg --name agent-b --prefix agents
-    ```
-
-    Each derived agent writes keys and DID artifacts to:
-
-    - `agents/<agent>/private`
-    - `agents/<agent>/public`
-    - `agents/<agent>/did`
-    - `agents/<agent>/diddoc`
-
-4. In your app, verify sessions using the human DID/VC and then grant secrets
-access to the agent sessions.
-
-## Sandbox integration (fundamental)
-
-The sandbox launcher is a core SHADI feature. Agents should run under an OS
-sandbox by default to enforce least-privilege execution.
-
-Invoke `shadictl` with policy flags and a command to execute:
-
-```bash
-cargo run -p agntcy-shadi-cli -- \
-  --allow . \
-  --read / \
-  --net-block \
-  -- \
-  ./your-agent --arg value
-```
-
-If keychain access is restricted in the sandbox, broker a secret outside the
-sandbox and inject it as an environment variable:
-
-```bash
-cargo run -p agntcy-shadi-cli -- \
-  --inject-keychain app/config=APP_CONFIG \
-  -- \
-  ./your-agent
-```
+Set `verified` only after validating a presentation. The example above trusts
+the flag because it *is* the example; a real verifier is where the checking
+happens.
 
 ## Error handling
 
-Rust APIs return `SecretError`:
+`SecretError` has five variants:
 
-- `NotSupported`: operation not supported by the selected backend
-- `NotAuthorized`: session verification failed
-- `InvalidInput`: key does not exist or malformed input
-- `StorageFailure`: backend failure or OS error
+| Variant | Meaning |
+| --- | --- |
+| `NotSupported` | Operation not supported by the selected backend |
+| `NotAuthorized` | Session verification failed |
+| `InvalidInput` | Key does not exist, or malformed input |
+| `StorageFailure` | Backend failure or OS error |
+| `StoreNotFound` | No store exists yet — nothing has provisioned one |
 
-## Recommended integration steps
+## Telemetry
 
-1. Generate or import a human OpenPGP key and store it with `put-key`.
-2. Derive agent DIDs and keypairs with `derive-agent-did`.
-3. Implement a DID/VC verification callback in your app.
-4. Set `session.verified = true` only after verification succeeds.
-5. Use `AgentSecretAccess` to access secrets.
-6. Run the agent under a sandbox policy if needed.
+Add `agntcy-polis-telemetry` and call `init` once per process, `shutdown` on
+the way out. See [Telemetry](telemetry.md).
+
+## Recommended steps
+
+1. Derive agent DIDs and keypairs with `polisctl derive-agent-identity`.
+2. Implement an `AgentVerifier` that validates a DID or VC presentation.
+3. Set `session.verified` only after that succeeds.
+4. Use `AgentSecretAccess` for every secret read and write.
+5. Confine the process if you need to — that is
+   [shadi](https://github.com/agntcy/shadi)'s job, not this crate's.
 
 ## Next steps
 
-- See the full flag/command reference in the [CLI Reference](cli.md).
-- Review sandbox profiles and policy files in [Sandbox and Policies](sandbox.md).
-- Connect agents to each other via [SLIM and A2A](slim_a2a.md).
+- [CLI Reference](cli.md) — the command surface over the same operations.
+- [Architecture](architecture.md) — how the crates depend on each other.
+- [Security Notes](security.md) — what verification does and does not prove.
