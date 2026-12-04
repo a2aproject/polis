@@ -25,13 +25,13 @@ are kept so that existing keyrings still resolve.
 
 ```bash
 export SHADI_KEYRING_PASSWORD_FILE=/path/to/keyring-password  # required
-export SHADI_KEYRING_PATH=/path/to/polis_secrets.db           # optional
+export SHADI_KEYRING_PATH=/path/to/agent_secrets.db           # optional
 ```
 
 - `SHADI_KEYRING_PASSWORD_FILE` names a file holding the keyring password (a
   trailing newline is ignored). Without it the store is unavailable and every
   call returns `NotSupported`, as the no-op store did.
-- `SHADI_KEYRING_PATH` defaults to `~/.shadi/keyring/polis_secrets.db`,
+- `SHADI_KEYRING_PATH` defaults to `~/.shadi/keyring/agent_secrets.db`,
   outside the home directories the Compatibility sandbox profile grants
   (`~/.config`, `~/.local`, `~/.cache`).
 - With the password file set, `SHADI_KEYRING_PASSWORD_FILE`,
