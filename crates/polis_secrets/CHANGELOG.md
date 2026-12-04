@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2](https://github.com/agntcy/polis/compare/agntcy-polis-secrets-v0.5.1...agntcy-polis-secrets-v0.5.2) - 2026-12-04
+
+### Fixed
+
+- *(polis_secrets)* keep agent_secrets.db as the default Linux keyring file ([#48](https://github.com/agntcy/polis/pull/48))
+
 ## [0.5.1](https://github.com/agntcy/polis/compare/agntcy-polis-secrets-v0.5.0...agntcy-polis-secrets-v0.5.1) - 2026-12-03
 
 ### Other
