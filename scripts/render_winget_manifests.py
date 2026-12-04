@@ -210,6 +210,10 @@ def render_version_manifest(version: str) -> str:
     )
 
 
+def yaml_string(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
 def render_default_locale_manifest(
     *,
     tag: str,
@@ -239,7 +243,7 @@ def render_default_locale_manifest(
         PackageUrl: {repository_url}
         License: {license_id}
         LicenseUrl: {repository_url}/blob/{tag}/LICENSE.md
-        ShortDescription: {description}
+        ShortDescription: {yaml_string(description)}
         Moniker: {MONIKER}
         __TAGS__
         Documentations:
