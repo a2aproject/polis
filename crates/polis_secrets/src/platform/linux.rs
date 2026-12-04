@@ -133,7 +133,8 @@ impl KeyringFileStore {
                 Some(p) => p,
                 // Outside the paths the sandbox grants to children.
                 None => match abs("HOME")? {
-                    Some(h) => h.join(".shadi/keyring/polis_secrets.db"),
+                    // The name predates the crate rename; changing it orphans existing keyrings.
+                    Some(h) => h.join(".shadi/keyring/agent_secrets.db"),
                     // The store is on, so a keyring it cannot locate is a
                     // misconfiguration, not an off switch.
                     None => {
@@ -712,7 +713,7 @@ mod tests {
         let pw = ("SHADI_KEYRING_PASSWORD_FILE", "/pw");
         assert_eq!(
             cfg(vars(&[pw, ("HOME", "/h"), ("XDG_DATA_HOME", "/x")])),
-            Path::new("/h/.shadi/keyring/polis_secrets.db")
+            Path::new("/h/.shadi/keyring/agent_secrets.db")
         );
         assert_eq!(
             cfg(vars(&[
@@ -752,7 +753,7 @@ mod tests {
         assert_eq!(
             vars(&[pw, ("HOME", "/h")]).describe(),
             KeyringConfig::Configured {
-                keyring: "/h/.shadi/keyring/polis_secrets.db".into(),
+                keyring: "/h/.shadi/keyring/agent_secrets.db".into(),
                 password_file: "/pw".into(),
             }
         );
