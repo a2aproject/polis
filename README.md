@@ -54,9 +54,9 @@ There is no install script, and no Intel macOS build: use `cargo install` there.
 ## Status
 
 This repository was split out of [`agntcy/shadi`](https://github.com/agntcy/shadi)
-and carries its full history. The split is in progress: the crates that
-belong to the other two repositories are still being removed. Tracked in
-[agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
+and carries its full history. The crates that belong to the other two
+repositories have moved out: both depend on polis, and polis depends on
+neither. Tracked in [agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
 
 What this repository publishes is named `agntcy-polis-*`. The versions already
 released as `agntcy-shadi-*` keep resolving, so nothing depending on them has
