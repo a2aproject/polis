@@ -2,7 +2,11 @@
 release_always = false
 publish = true
 # A library crate's artifact is the crates.io release; a GitHub release for it
-# carries no assets, and nothing here ships binaries.
+# carries no assets. Only the crate that ships a binary gets one.
 git_release_enable = false
 publish_no_verify = true
 publish_timeout = "30m"
+
+[[package]]
+name = "agntcy-polis-cli"
+git_release_enable = true
