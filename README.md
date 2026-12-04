@@ -28,6 +28,29 @@ other.
 - **Secrets** — keychain-backed storage with access verification.
 - **Telemetry** — OpenTelemetry initialisation and tracing sinks.
 
+## Install polisctl
+
+```bash
+cargo install agntcy-polis-cli
+```
+
+Each `agntcy-polis-cli` release from the first one cut after the release
+pipeline landed also carries prebuilt archives for Linux (`x86_64` and
+`aarch64`), macOS (`arm64`) and Windows (`x86_64`). Each has a SHA-256
+checksum, a Sigstore bundle and a build-provenance attestation. A Homebrew
+formula and a WinGet manifest follow the release:
+
+```bash
+brew tap agntcy/polis https://github.com/agntcy/polis
+brew install agntcy/polis/polisctl
+```
+
+```powershell
+winget install --id AGNTCY.polisctl -e
+```
+
+There is no install script, and no Intel macOS build: use `cargo install` there.
+
 ## Status
 
 This repository was split out of [`agntcy/shadi`](https://github.com/agntcy/shadi)
