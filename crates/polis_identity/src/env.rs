@@ -12,45 +12,45 @@ use crate::{AgentIdentity, IdentityError};
 
 /// The agent identity named by the environment.
 ///
-/// `SLIM_HUMAN_SEED` (the key is derived) or `SHADI_AGENT_KEY` (base64 of the
+/// `POLIS_HUMAN_SEED` (the key is derived) or `POLIS_AGENT_KEY` (base64 of the
 /// 32-byte signing key, as `polisctl derive-agent-identity` stores it); setting
 /// both is an error. `agent_id` only names the derived key: it is ignored when
-/// `SHADI_AGENT_KEY` is set.
+/// `POLIS_AGENT_KEY` is set.
 pub fn agent_identity_from_env(agent_id: &str) -> Result<AgentIdentity, IdentityError> {
-    let mode = std::env::var("SHADI_SLIM_AUTH").unwrap_or_default();
+    let mode = std::env::var("POLIS_AUTH").unwrap_or_default();
     if !mode.eq_ignore_ascii_case("did") {
         return Err(IdentityError::Config(
-            "an agent identity requires SHADI_SLIM_AUTH=did and SLIM_HUMAN_SEED or SHADI_AGENT_KEY"
+            "an agent identity requires POLIS_AUTH=did and POLIS_HUMAN_SEED or POLIS_AGENT_KEY"
                 .to_string(),
         ));
     }
-    // A blank value counts as unset, as for SHADI_AGENT_KEY, so a compose file
-    // passing `SLIM_HUMAN_SEED=${SLIM_HUMAN_SEED}` with the host variable unset
+    // A blank value counts as unset, as for POLIS_AGENT_KEY, so a compose file
+    // passing `POLIS_HUMAN_SEED=${POLIS_HUMAN_SEED}` with the host variable unset
     // is not "set both".
-    let seed = std::env::var("SLIM_HUMAN_SEED")
+    let seed = std::env::var("POLIS_HUMAN_SEED")
         .ok()
         .filter(|s| !s.trim().is_empty());
-    if let Some(key) = std::env::var("SHADI_AGENT_KEY")
+    if let Some(key) = std::env::var("POLIS_AGENT_KEY")
         .ok()
         .filter(|k| !k.trim().is_empty())
     {
         if seed.is_some() {
             return Err(IdentityError::Config(
-                "set only one of SLIM_HUMAN_SEED and SHADI_AGENT_KEY".to_string(),
+                "set only one of POLIS_HUMAN_SEED and POLIS_AGENT_KEY".to_string(),
             ));
         }
         let key = zeroize::Zeroizing::new(key);
         let bytes = zeroize::Zeroizing::new(
             base64::engine::general_purpose::STANDARD
                 .decode(key.trim())
-                .map_err(|_| IdentityError::Config("SHADI_AGENT_KEY is not base64".to_string()))?,
+                .map_err(|_| IdentityError::Config("POLIS_AGENT_KEY is not base64".to_string()))?,
         );
         return AgentIdentity::from_signing_key_slice(&bytes)
-            .map_err(|_| IdentityError::Config("SHADI_AGENT_KEY is not a 32-byte key".to_string()));
+            .map_err(|_| IdentityError::Config("POLIS_AGENT_KEY is not a 32-byte key".to_string()));
     }
     let human_seed = seed.ok_or_else(|| {
         IdentityError::Config(
-            "SHADI_SLIM_AUTH=did requires SLIM_HUMAN_SEED or SHADI_AGENT_KEY".to_string(),
+            "POLIS_AUTH=did requires POLIS_HUMAN_SEED or POLIS_AGENT_KEY".to_string(),
         )
     })?;
     Ok(AgentIdentity::derive(human_seed.as_bytes(), agent_id)?)

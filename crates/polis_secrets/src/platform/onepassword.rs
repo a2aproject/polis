@@ -12,7 +12,7 @@ use serde::Deserialize;
 use crate::memory::SecretBytes;
 use crate::{SecretError, SecretResult, SecretStore};
 
-const SHADI_TAG: &str = "shadi";
+const ITEM_TAG: &str = "shadi";
 
 pub struct OnePasswordStore {
     vault: String,
@@ -41,10 +41,10 @@ struct OpItemDetail {
 impl OnePasswordStore {
     pub fn new(vault: Option<String>, account: Option<String>) -> Self {
         let vault = vault
-            .or_else(|| env::var("SHADI_OP_VAULT").ok())
+            .or_else(|| env::var("POLIS_OP_VAULT").ok())
             .unwrap_or_else(|| "shadi".to_string());
-        let account = account.or_else(|| env::var("SHADI_OP_ACCOUNT").ok());
-        let op_binary = env::var("SHADI_OP_BINARY").unwrap_or_else(|_| "op".to_string());
+        let account = account.or_else(|| env::var("POLIS_OP_ACCOUNT").ok());
+        let op_binary = env::var("POLIS_OP_BINARY").unwrap_or_else(|_| "op".to_string());
         Self {
             vault,
             account,
@@ -176,7 +176,7 @@ impl SecretStore for OnePasswordStore {
                 "--title",
                 key,
                 "--tags",
-                SHADI_TAG,
+                ITEM_TAG,
                 &field_arg,
             ]);
             self.run_cmd(cmd)?;
@@ -197,7 +197,7 @@ impl SecretStore for OnePasswordStore {
     }
 
     fn list_keys(&self) -> SecretResult<Vec<String>> {
-        let cmd = self.make_cmd(&["item", "list", "--tags", SHADI_TAG, "--format", "json"]);
+        let cmd = self.make_cmd(&["item", "list", "--tags", ITEM_TAG, "--format", "json"]);
         let output = self.run_cmd(cmd)?;
         parse_item_titles(&output)
     }
@@ -304,8 +304,8 @@ mod tests {
     #[test]
     fn make_cmd_omits_account_when_unset() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        let prior_account = std::env::var("SHADI_OP_ACCOUNT").ok();
-        std::env::remove_var("SHADI_OP_ACCOUNT");
+        let prior_account = std::env::var("POLIS_OP_ACCOUNT").ok();
+        std::env::remove_var("POLIS_OP_ACCOUNT");
 
         let store = OnePasswordStore::new(Some("test-vault".to_string()), None);
         let cmd = store.make_cmd(&["item", "list"]);
@@ -316,17 +316,17 @@ mod tests {
         assert_eq!(args, vec!["item", "list", "--vault", "test-vault"]);
 
         if let Some(account) = prior_account {
-            std::env::set_var("SHADI_OP_ACCOUNT", account);
+            std::env::set_var("POLIS_OP_ACCOUNT", account);
         }
     }
 
     #[test]
     fn make_cmd_restore_branch_executes_when_prior_account_exists() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        std::env::set_var("SHADI_OP_ACCOUNT", "restore-me");
+        std::env::set_var("POLIS_OP_ACCOUNT", "restore-me");
 
-        let prior_account = std::env::var("SHADI_OP_ACCOUNT").ok();
-        std::env::remove_var("SHADI_OP_ACCOUNT");
+        let prior_account = std::env::var("POLIS_OP_ACCOUNT").ok();
+        std::env::remove_var("POLIS_OP_ACCOUNT");
 
         let store = OnePasswordStore::new(Some("test-vault".to_string()), None);
         let cmd = store.make_cmd(&["item", "list"]);
@@ -337,17 +337,17 @@ mod tests {
         assert_eq!(args, vec!["item", "list", "--vault", "test-vault"]);
 
         if let Some(account) = prior_account {
-            std::env::set_var("SHADI_OP_ACCOUNT", account);
+            std::env::set_var("POLIS_OP_ACCOUNT", account);
         }
-        std::env::remove_var("SHADI_OP_ACCOUNT");
+        std::env::remove_var("POLIS_OP_ACCOUNT");
     }
 
     #[test]
     fn runtime_methods_fail_cleanly_with_missing_binary() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        std::env::set_var("SHADI_OP_BINARY", "__shadi_missing_op_binary__");
+        std::env::set_var("POLIS_OP_BINARY", "__shadi_missing_op_binary__");
         let store = OnePasswordStore::new(Some("test-vault".to_string()), None);
-        std::env::remove_var("SHADI_OP_BINARY");
+        std::env::remove_var("POLIS_OP_BINARY");
 
         assert!(matches!(store.list_keys(), Err(SecretError::NotSupported)));
         assert!(matches!(store.get("test-key"), Err(SecretError::NotSupported)));

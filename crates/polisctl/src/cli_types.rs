@@ -11,17 +11,17 @@ pub(crate) struct CredentialCli {
     /// Its own database, not the memory one: whoever can read credentials
     /// must not thereby be able to read memory. Only the sqlcipher backend
     /// reads it; the keychain needs no database.
-    #[arg(long, env = "SHADI_CREDENTIAL_DB", value_name = "PATH")]
+    #[arg(long, env = "POLIS_CREDENTIAL_DB", value_name = "PATH")]
     pub(crate) db: Option<PathBuf>,
 
-    #[arg(long, env = "SHADI_CREDENTIAL_KEY")]
+    #[arg(long, env = "POLIS_CREDENTIAL_KEY")]
     pub(crate) key: Option<String>,
 
-    #[arg(long = "key-name", env = "SHADI_CREDENTIAL_KEY_NAME", default_value = "shadi/credential/sqlcipher_key")]
+    #[arg(long = "key-name", env = "POLIS_CREDENTIAL_KEY_NAME", default_value = "shadi/credential/sqlcipher_key")]
     pub(crate) key_name: String,
 
     /// Force a backend instead of taking the default.
-    #[arg(long, env = "SHADI_CREDENTIAL_BACKEND", value_name = "keychain|sqlcipher")]
+    #[arg(long, env = "POLIS_CREDENTIAL_BACKEND", value_name = "keychain|sqlcipher")]
     pub(crate) backend: Option<String>,
 
     #[command(subcommand)]
@@ -59,18 +59,18 @@ pub(crate) enum CredentialCommand {
     /// Get a credential from the IdP by logging in on another device.
     Issue {
         /// The IdP base URL; every URL it hands back is pinned to this origin.
-        #[arg(long, env = "SHADI_CREDENTIAL_IDP", value_name = "URL")]
+        #[arg(long, env = "POLIS_CREDENTIAL_IDP", value_name = "URL")]
         idp: String,
-        #[arg(long = "client-id", env = "SHADI_CREDENTIAL_CLIENT_ID")]
+        #[arg(long = "client-id", env = "POLIS_CREDENTIAL_CLIENT_ID")]
         client_id: String,
         /// The account expected to log in; a mismatch refuses the credential.
-        #[arg(long, env = "SHADI_CREDENTIAL_EMAIL")]
+        #[arg(long, env = "POLIS_CREDENTIAL_EMAIL")]
         email: String,
-        #[arg(long = "configuration-id", env = "SHADI_CREDENTIAL_CONFIGURATION_ID")]
+        #[arg(long = "configuration-id", env = "POLIS_CREDENTIAL_CONFIGURATION_ID")]
         configuration_id: String,
         /// Which derived agent identities sign the proof of possession; repeat
         /// or comma-separate to issue for several from one login.
-        #[arg(long, env = "SHADI_AGENT_ID", default_value = "agent", value_delimiter = ',')]
+        #[arg(long, env = "POLIS_AGENT_ID", default_value = "agent", value_delimiter = ',')]
         agent: Vec<String>,
         /// Secret-store prefix the agent keys were derived under.
         #[arg(long = "key-prefix", default_value = "agent_keys")]
@@ -80,7 +80,7 @@ pub(crate) enum CredentialCommand {
     /// offline. The one online step; needs no vault.
     FetchJwks {
         /// The IdP base URL; the key set must be served from this origin.
-        #[arg(long, env = "SHADI_CREDENTIAL_IDP", value_name = "URL")]
+        #[arg(long, env = "POLIS_CREDENTIAL_IDP", value_name = "URL")]
         idp: String,
         /// Written only once the document has been checked.
         #[arg(long, value_name = "PATH")]
@@ -168,7 +168,7 @@ pub(crate) struct DidFromSshArgs {
 
     /// Secret-store reference holding the passphrase, when the key is an
     /// encrypted private key. Never passed as a literal: an argument would be
-    /// visible to anyone running `ps`. `SHADI_SSH_PASSPHRASE` is also honoured.
+    /// visible to anyone running `ps`. `POLIS_SSH_PASSPHRASE` is also honoured.
     #[arg(long = "passphrase-secret", value_name = "SECRET")]
     pub(crate) passphrase_secret: Option<String>,
 
@@ -249,7 +249,7 @@ pub(crate) struct DeriveAgentIdentityArgs {
 
     /// Secret-store reference holding the SSH key passphrase (`--source ssh`
     /// with an encrypted key). Never a literal argument — that would be visible
-    /// via `ps`. `SHADI_SSH_PASSPHRASE` is also honoured.
+    /// via `ps`. `POLIS_SSH_PASSPHRASE` is also honoured.
     #[arg(long = "ssh-passphrase-secret", value_name = "SECRET")]
     pub(crate) ssh_passphrase_secret: Option<String>,
     #[arg(long = "human-did-key", value_name = "SECRET")]
@@ -296,7 +296,7 @@ pub(crate) struct VerifyAgentIdentityArgs {
 
     /// Secret-store reference holding the SSH key passphrase (`--source ssh`
     /// with an encrypted key). Never a literal argument — that would be visible
-    /// via `ps`. `SHADI_SSH_PASSPHRASE` is also honoured.
+    /// via `ps`. `POLIS_SSH_PASSPHRASE` is also honoured.
     #[arg(long = "ssh-passphrase-secret", value_name = "SECRET")]
     pub(crate) ssh_passphrase_secret: Option<String>,
 

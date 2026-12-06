@@ -546,7 +546,7 @@ pub(crate) fn resolve_ssh_passphrase(secret_ref: Option<&str>) -> Result<Option<
         let bytes = secret.expose(|b| b.to_vec());
         return Ok(Some(secret_bytes_to_utf8(&bytes)?));
     }
-    match std::env::var("SHADI_SSH_PASSPHRASE") {
+    match std::env::var("POLIS_SSH_PASSPHRASE") {
         Ok(value) if !value.is_empty() => Ok(Some(value)),
         _ => Ok(None),
     }

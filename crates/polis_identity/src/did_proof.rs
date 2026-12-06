@@ -96,7 +96,7 @@ pub fn unwrap_signed_message(envelope: &[u8]) -> Result<VerifiedPayload, Identit
 
 /// Sign `payload` with the agent DID derived from the process environment.
 ///
-/// Uses the same `SHADI_SLIM_AUTH=did` / `SLIM_HUMAN_SEED` contract as mesh
+/// Uses the same `POLIS_AUTH=did` / `POLIS_HUMAN_SEED` contract as mesh
 /// join. Shared-secret node auth cannot produce an application-layer proof.
 pub fn sign_message_from_env(agent_id: &str, payload: &[u8]) -> Result<Vec<u8>, IdentityError> {
     wrap_signed_message(&crate::agent_identity_from_env(agent_id)?, payload)
@@ -243,18 +243,18 @@ mod tests {
     fn sign_from_env_round_trips_did_mode() {
         let _guard = crate::env::lock_identity_env();
         let identity = AgentIdentity::derive(b"human", "avatar").unwrap();
-        std::env::set_var("SHADI_SLIM_AUTH", "did");
-        std::env::set_var("SLIM_HUMAN_SEED", "human");
+        std::env::set_var("POLIS_AUTH", "did");
+        std::env::set_var("POLIS_HUMAN_SEED", "human");
         std::env::set_var("SLIM_MEMBER_DIDS", identity.did());
         let envelope = sign_message_from_env("avatar", b"from-env").unwrap();
         let verified = unwrap_signed_message(&envelope).unwrap();
         assert_eq!(verified.did, identity.did());
         assert_eq!(verified.payload, b"from-env");
 
-        std::env::remove_var("SHADI_SLIM_AUTH");
+        std::env::remove_var("POLIS_AUTH");
         let err = sign_message_from_env("avatar", b"x").unwrap_err();
         assert!(matches!(err, IdentityError::Config(_)));
-        std::env::remove_var("SLIM_HUMAN_SEED");
+        std::env::remove_var("POLIS_HUMAN_SEED");
         std::env::remove_var("SLIM_MEMBER_DIDS");
     }
 }

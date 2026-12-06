@@ -82,7 +82,7 @@ case "$mode" in
     ;;
 esac
 
-SHADI_KEYCHAIN_TESTS="${SHADI_KEYCHAIN_TESTS:-1}" \
+POLIS_KEYCHAIN_TESTS="${POLIS_KEYCHAIN_TESTS:-1}" \
 RUSTFLAGS="$rustflags_value" \
 LLVM_COV="$llvm_cov" \
 LLVM_PROFDATA="$llvm_profdata" \

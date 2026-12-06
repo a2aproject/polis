@@ -42,7 +42,7 @@ coverage:
   {{ if os() == "windows" {
     ".\\scripts\\run_coverage.ps1 -Mode lcov"
   } else {
-    "SHADI_KEYCHAIN_TESTS=1 scripts/run_coverage.sh lcov"
+    "POLIS_KEYCHAIN_TESTS=1 scripts/run_coverage.sh lcov"
   } }}
 
 [group('core')]
@@ -51,13 +51,13 @@ coverage-html:
   {{ if os() == "windows" {
     ".\\scripts\\run_coverage.ps1 -Mode html"
   } else {
-    "SHADI_KEYCHAIN_TESTS=1 scripts/run_coverage.sh html"
+    "POLIS_KEYCHAIN_TESTS=1 scripts/run_coverage.sh html"
   } }}
 
 [group('core')]
 [doc('Run the Windows integration-oriented Cargo tests.')]
 windows-integration:
-  $env:SHADI_WINDOWS_INTEGRATION = "1"; cargo test --workspace
+  $env:POLIS_WINDOWS_INTEGRATION = "1"; cargo test --workspace
 
 [group('docs')]
 [doc('Build the MkDocs site locally.')]

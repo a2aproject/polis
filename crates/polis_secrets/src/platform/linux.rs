@@ -3,10 +3,10 @@
 
 //! Encrypted keyring file: a SQLCipher database. No D-Bus, no daemon: the
 //! password comes from a file, so it also works headless in containers.
-//! Without `SHADI_KEYRING_PASSWORD_FILE` the store is unavailable, like the
+//! Without `POLIS_KEYRING_PASSWORD_FILE` the store is unavailable, like the
 //! no-op store, whatever else is set. With it set, a relative
-//! `SHADI_KEYRING_PATH`, `SHADI_KEYRING_PASSWORD_FILE` or `HOME` is a
-//! misconfiguration, and so is neither `HOME` nor `SHADI_KEYRING_PATH` being
+//! `POLIS_KEYRING_PATH`, `POLIS_KEYRING_PASSWORD_FILE` or `HOME` is a
+//! misconfiguration, and so is neither `HOME` nor `POLIS_KEYRING_PATH` being
 //! set: unavailable, and every operation fails.
 //! Only a store built to create the keyring (key provisioning) writes one that
 //! does not exist yet, and only `put` does.
@@ -72,11 +72,11 @@ enum Access {
 /// How the environment configures the keyring file store, for reporting.
 #[derive(Debug, PartialEq, Eq)]
 pub enum KeyringConfig {
-    /// `SHADI_KEYRING_PASSWORD_FILE` is unset: the store is off, like the
+    /// `POLIS_KEYRING_PASSWORD_FILE` is unset: the store is off, like the
     /// no-op store.
     NotConfigured,
     /// A path variable is relative, or neither `HOME` nor
-    /// `SHADI_KEYRING_PATH` is set, so every operation fails.
+    /// `POLIS_KEYRING_PATH` is set, so every operation fails.
     Misconfigured,
     Configured {
         keyring: PathBuf,
@@ -126,10 +126,10 @@ impl KeyringFileStore {
         let config = (|| {
             // The password file decides whether the store is on at all, so it
             // comes first: a relative HOME is no error for a store that is off.
-            let Some(password_file) = abs("SHADI_KEYRING_PASSWORD_FILE")? else {
+            let Some(password_file) = abs("POLIS_KEYRING_PASSWORD_FILE")? else {
                 return Ok(None);
             };
-            let path = match abs("SHADI_KEYRING_PATH")? {
+            let path = match abs("POLIS_KEYRING_PATH")? {
                 Some(p) => p,
                 // Outside the paths the sandbox grants to children.
                 None => match abs("HOME")? {
@@ -138,7 +138,7 @@ impl KeyringFileStore {
                     // The store is on, so a keyring it cannot locate is a
                     // misconfiguration, not an off switch.
                     None => {
-                        warn_once("HOME or SHADI_KEYRING_PATH must be set");
+                        warn_once("HOME or POLIS_KEYRING_PATH must be set");
                         return Err(());
                     }
                 },
@@ -710,7 +710,7 @@ mod tests {
         assert!(matches!(off.delete("k"), Err(SecretError::NotSupported)));
         assert!(matches!(off.list_keys(), Err(SecretError::NotSupported)));
 
-        let pw = ("SHADI_KEYRING_PASSWORD_FILE", "/pw");
+        let pw = ("POLIS_KEYRING_PASSWORD_FILE", "/pw");
         assert_eq!(
             cfg(vars(&[pw, ("HOME", "/h"), ("XDG_DATA_HOME", "/x")])),
             Path::new("/h/.shadi/keyring/agent_secrets.db")
@@ -719,7 +719,7 @@ mod tests {
             cfg(vars(&[
                 pw,
                 ("HOME", "relative"),
-                ("SHADI_KEYRING_PATH", "/k")
+                ("POLIS_KEYRING_PATH", "/k")
             ])),
             Path::new("/k")
         );
@@ -741,8 +741,8 @@ mod tests {
         // without a password file it is NotSupported, not StorageFailure.
         for pairs in [
             vec![("HOME", "relative")],
-            vec![("SHADI_KEYRING_PATH", "relative")],
-            vec![("HOME", "relative"), ("SHADI_KEYRING_PATH", "relative")],
+            vec![("POLIS_KEYRING_PATH", "relative")],
+            vec![("HOME", "relative"), ("POLIS_KEYRING_PATH", "relative")],
         ] {
             let off = vars(&pairs);
             assert_eq!(off.describe(), KeyringConfig::NotConfigured);
@@ -762,8 +762,8 @@ mod tests {
             KeyringConfig::Misconfigured
         );
         assert!(vars(&[
-            ("SHADI_KEYRING_PATH", "/k"),
-            ("SHADI_KEYRING_PASSWORD_FILE", "")
+            ("POLIS_KEYRING_PATH", "/k"),
+            ("POLIS_KEYRING_PASSWORD_FILE", "")
         ])
         .config
         .unwrap()
@@ -772,11 +772,11 @@ mod tests {
 
     #[test]
     fn relative_paths_are_a_misconfiguration() {
-        let pw = ("SHADI_KEYRING_PASSWORD_FILE", "/pw");
+        let pw = ("POLIS_KEYRING_PASSWORD_FILE", "/pw");
         for pairs in [
             vec![pw, ("HOME", "h")],
-            vec![pw, ("SHADI_KEYRING_PATH", "k")],
-            vec![("SHADI_KEYRING_PASSWORD_FILE", "pw"), ("HOME", "/h")],
+            vec![pw, ("POLIS_KEYRING_PATH", "k")],
+            vec![("POLIS_KEYRING_PASSWORD_FILE", "pw"), ("HOME", "/h")],
             // Nowhere to keep the keyring.
             vec![pw],
         ] {

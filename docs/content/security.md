@@ -50,7 +50,7 @@ Only `ssh-ed25519` is accepted. Hardware-backed `sk-ssh-ed25519` keys expose no
 private key and cannot root a derivation.
 
 An SSH passphrase is read from the secret store
-(`--ssh-passphrase-secret <ref>`) or `SHADI_SSH_PASSPHRASE`, never from a command
+(`--ssh-passphrase-secret <ref>`) or `POLIS_SSH_PASSPHRASE`, never from a command
 -line argument, which would be visible to any local process via `ps`.
 
 Because an SSH key is normally published at `github.com/<user>.keys`, the human
@@ -97,11 +97,11 @@ flowchart LR
 
 On Linux the default secret store is an encrypted keyring file, a SQLCipher
 database, unlocked with the password in the file named by
-`SHADI_KEYRING_PASSWORD_FILE`. It needs no D-Bus or daemon, so it works
+`POLIS_KEYRING_PASSWORD_FILE`. It needs no D-Bus or daemon, so it works
 headless and in containers. Without that variable the store is unavailable.
 
 - The keyring defaults to `~/.shadi/keyring/agent_secrets.db`
-  (`SHADI_KEYRING_PATH` overrides it), outside the home directories the
+  (`POLIS_KEYRING_PATH` overrides it), outside the home directories the
   Compatibility profile grants (`~/.config`, `~/.local`, `~/.cache`).
 - Relative paths are rejected, so the keyring can't land in a granted working
   directory by accident.
@@ -121,12 +121,12 @@ headless and in containers. Without that variable the store is unavailable.
 - Each call opens the keyring and closes it again, so neither the derived key
   nor decrypted pages stay in memory between calls.
 - The store counts as configured, and the credential vault picks it, whenever
-  `SHADI_KEYRING_PASSWORD_FILE` is set, also inside a sandbox that denies the
+  `POLIS_KEYRING_PASSWORD_FILE` is set, also inside a sandbox that denies the
   file. A credential issued on the host is then not silently missing in the
   sandbox: reading it fails until the sandbox can read the keyring, or both
-  sides set `SHADI_CREDENTIAL_BACKEND=sqlcipher`.
+  sides set `POLIS_CREDENTIAL_BACKEND=sqlcipher`.
 - A consumer that launches a harness is expected to withhold
-  `SHADI_KEYRING_PATH` and `SHADI_KEYRING_PASSWORD_FILE` from it; agentbridge
+  `POLIS_KEYRING_PATH` and `POLIS_KEYRING_PASSWORD_FILE` from it; agentbridge
   does.
 
 Unlike the macOS keychain, there is no per-application access control: a
@@ -152,11 +152,10 @@ Create the password from random bytes and keep it private, for example
 
 ## 1Password backend
 
-The names below, such as the `SHADI_` variable prefix, the `shadi` tag and
-the `shadi` vault, are the names used before the split. They are kept so
-that stored items still resolve.
+The `shadi` tag and the `shadi` vault are the names used before the split. They
+are kept so that stored items still resolve.
 
-When `SHADI_SECRET_BACKEND=onepassword` is set, secrets are stored in a
+When `POLIS_SECRET_BACKEND=onepassword` is set, secrets are stored in a
 1Password vault instead of the OS keychain. The backend shells out to the `op`
 CLI (1Password CLI v2). No secrets are cached in memory beyond the lifetime of
 each operation.
@@ -164,7 +163,7 @@ each operation.
 - Items are stored as Secure Notes with base64-encoded content, tagged `shadi`.
 - For CI/headless environments, set `OP_SERVICE_ACCOUNT_TOKEN` (never stored
   by POLIS; consumed directly by `op`).
-- The vault name defaults to `shadi` and can be overridden via `SHADI_OP_VAULT`.
+- The vault name defaults to `shadi` and can be overridden via `POLIS_OP_VAULT`.
 
 ## Secrets released to a verified agent
 
