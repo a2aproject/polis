@@ -1,7 +1,7 @@
 // Copyright AGNTCY Contributors (https://github.com/agntcy)
 // SPDX-License-Identifier: Apache-2.0
 
-//! SHADI DID identity primitives.
+//! DID identity primitives.
 //!
 //! Ed25519 agent identities expressed as `did:key`, with the key material and
 //! encodings SLIM's JWT identity layer needs:

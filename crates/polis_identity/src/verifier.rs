@@ -34,7 +34,7 @@ use crate::{parse_did_key, IdentityError};
 /// is presented to every peer. A DID-JWT minted for anything else is not accepted as
 /// a shadi SLIM credential. Bump the `/v1` suffix if the token format changes
 /// incompatibly.
-pub const DID_JWT_AUDIENCE: &str = "shadi-slim-did-jwt/v1";
+pub const DID_JWT_AUDIENCE: &str = "polis-slim-did-jwt/v1";
 
 /// Clock skew tolerated on `exp`, `iat` and `nbf`, in seconds.
 const CLOCK_SKEW_SECS: u64 = 30;
@@ -546,7 +546,7 @@ mod tests {
     #[test]
     fn verifier_for_another_audience_rejects_did_jwt_audience() {
         let id = AgentIdentity::generate().unwrap();
-        let v = DidKeyVerifier::new(Policy::AnyDidKey, "shadi-test-audience").unwrap();
+        let v = DidKeyVerifier::new(Policy::AnyDidKey, "polis-test-audience").unwrap();
         let msg = reason(v.verify(valid_token(&id)));
         assert!(msg.contains("does not match"), "{msg}");
     }
@@ -568,7 +568,7 @@ mod tests {
     #[test]
     fn did_jwt_audience_is_the_versioned_constant() {
         // A silent change would break every peer's tokens, so it must be deliberate.
-        assert_eq!(DID_JWT_AUDIENCE, "shadi-slim-did-jwt/v1");
+        assert_eq!(DID_JWT_AUDIENCE, "polis-slim-did-jwt/v1");
     }
 
     #[test]
@@ -594,10 +594,10 @@ mod tests {
         // Exact match only: a prefix, another version, a different case or trailing
         // whitespace is a different audience.
         for aud in [
-            "shadi-slim-did-jwt",
-            "shadi-slim-did-jwt/v2",
-            "SHADI-SLIM-DID-JWT/V1",
-            "shadi-slim-did-jwt/v1 ",
+            "polis-slim-did-jwt",
+            "polis-slim-did-jwt/v2",
+            "POLIS-SLIM-DID-JWT/V1",
+            "polis-slim-did-jwt/v1 ",
         ] {
             let mut claims = claims_for(&id.did(), t, t + 300);
             claims["aud"] = json!(aud);

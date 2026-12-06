@@ -72,9 +72,9 @@ impl AgentIdentity {
         Ok(Self { signing_key })
     }
 
-    /// Build from a 32-byte Ed25519 signing key — the bridge to SHADI's existing
-    /// HKDF agent derivation (`derive_agent_keypair` returns these bytes), so a
-    /// derived agent and its `did:key` are identical here and there.
+    /// Build from a 32-byte Ed25519 signing key, such as the one [`Self::derive`]
+    /// produces, so a derived agent and its `did:key` are identical whichever side
+    /// builds it.
     pub fn from_signing_key_bytes(bytes: &[u8; 32]) -> Self {
         Self {
             signing_key: SigningKey::from_bytes(bytes),
@@ -84,8 +84,8 @@ impl AgentIdentity {
     /// Derive an agent identity from a human root secret and an agent name, via
     /// HKDF-SHA256 (salt `"shadi-agent-derive"`, info = agent name). One human key
     /// yields many agent DIDs (one per name); which human an agent belongs to is
-    /// recorded by the caller's binding store. This is SHADI's canonical agent
-    /// derivation — `shadictl`'s `derive_agent_keypair` delegates here.
+    /// recorded by the caller's binding store. This is the canonical agent derivation.
+    /// The salt keeps its pre-split name: changing it changes every derived DID.
     pub fn derive(human_secret: &[u8], agent_name: &str) -> Result<Self, DidError> {
         if agent_name.trim().is_empty() {
             return Err(DidError::KeyGen(

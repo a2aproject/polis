@@ -1,7 +1,7 @@
 // Copyright AGNTCY Contributors (https://github.com/agntcy)
 // SPDX-License-Identifier: Apache-2.0
 
-//! Verifiable credential handling for SHADI: a local vault, and the SD-JWT VC
+//! Verifiable credential handling: a local vault, and the SD-JWT VC
 //! format that currently fills it.
 //!
 //! The two are deliberately separate. [`vault`] and [`store`] know nothing

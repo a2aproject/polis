@@ -42,7 +42,7 @@ fn refused(msg: &str) -> CredentialError {
     CredentialError::Refused(msg.to_string())
 }
 
-/// `signer_did` is the DID that signed the outer `SHADI-DID-PROOF/1` envelope.
+/// `signer_did` is the DID that signed the outer `POLIS-DID-PROOF/1` envelope.
 pub fn verify(
     raw: &str,
     signer_did: &str,

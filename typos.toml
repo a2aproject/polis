@@ -1,6 +1,10 @@
 # Spell-check config for `typos` (https://github.com/crate-ci/typos).
 # Run locally with `just docs-lint`.
 
+[files]
+# Fuzz seeds are binary corpus entries; a base64 signature in one can spell a word.
+extend-exclude = ["crates/*/fuzz/seeds/**"]
+
 [default]
 extend-ignore-re = [
   # GNU/BSD nl: number every body line (`nl -ba`).

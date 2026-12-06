@@ -506,7 +506,7 @@ mod tests {
     fn store(dir: &Path) -> KeyringFileStore {
         let pw = dir.join("pw");
         std::fs::write(&pw, random_password()).unwrap();
-        KeyringFileStore::new(dir.join("data/shadi/x.keyring"), pw, true)
+        KeyringFileStore::new(dir.join("data/polis/x.keyring"), pw, true)
     }
 
     fn password_file(dir: &Path) -> String {
@@ -523,7 +523,7 @@ mod tests {
     }
 
     fn keyring(dir: &Path) -> PathBuf {
-        dir.join("data/shadi/x.keyring")
+        dir.join("data/polis/x.keyring")
     }
 
     /// A connection of its own, as another process would open it.
@@ -682,9 +682,9 @@ mod tests {
                 .mode()
                 & 0o777
         };
-        assert_eq!(mode("data/shadi/x.keyring"), 0o600);
+        assert_eq!(mode("data/polis/x.keyring"), 0o600);
         assert_eq!(mode("data"), 0o700);
-        assert_eq!(mode("data/shadi"), 0o700);
+        assert_eq!(mode("data/polis"), 0o700);
     }
 
     #[test]
@@ -923,7 +923,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let s = store(dir.path());
         s.put("k", b"v").unwrap();
-        let keyring_dir = dir.path().join("data/shadi");
+        let keyring_dir = dir.path().join("data/polis");
         std::fs::set_permissions(&keyring_dir, std::fs::Permissions::from_mode(0o500)).unwrap();
 
         let r = readonly(&s);

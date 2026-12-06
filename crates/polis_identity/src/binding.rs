@@ -18,8 +18,8 @@ use ed25519_dalek::{Signature, Verifier};
 
 use crate::{parse_did_key, AgentIdentity, IdentityError};
 
-const MAGIC: &[u8] = b"SHADI-AGENT-BINDING/1";
-const DOMAIN: &[u8] = b"SHADI-AGENT-BINDING/1";
+const MAGIC: &[u8] = b"POLIS-AGENT-BINDING/1";
+const DOMAIN: &[u8] = b"POLIS-AGENT-BINDING/1";
 
 /// Maximum size of a whole binding certificate.
 pub const BINDING_MAX_BYTES: usize = 4096;
@@ -108,7 +108,7 @@ pub fn verify_binding(certificate: &[u8], now: u64) -> Result<VerifiedBinding, I
         .ok_or_else(|| IdentityError::Proof("empty binding certificate".to_string()))?;
     if magic != MAGIC {
         return Err(IdentityError::Proof(
-            "not a SHADI-AGENT-BINDING/1 certificate".to_string(),
+            "not a POLIS-AGENT-BINDING/1 certificate".to_string(),
         ));
     }
 
@@ -184,7 +184,7 @@ pub fn verify_binding(certificate: &[u8], now: u64) -> Result<VerifiedBinding, I
 pub fn split_binding(bytes: &[u8]) -> Result<(&[u8], &[u8]), IdentityError> {
     if !looks_like_binding(bytes) {
         return Err(IdentityError::Proof(
-            "not a SHADI-AGENT-BINDING/1 certificate".to_string(),
+            "not a POLIS-AGENT-BINDING/1 certificate".to_string(),
         ));
     }
     let mut end = MAGIC.len();
@@ -350,7 +350,7 @@ mod tests {
     fn splitting_something_that_is_not_a_certificate_fails() {
         let err = split_binding(b"WRONG-MAGIC/1\na\nb\nc\n1\nd\npayload").unwrap_err();
         assert!(
-            err.to_string().contains("not a SHADI-AGENT-BINDING/1"),
+            err.to_string().contains("not a POLIS-AGENT-BINDING/1"),
             "should reject a foreign magic line"
         );
         assert!(split_binding(b"").is_err());
@@ -417,11 +417,11 @@ mod tests {
     fn malformed_certificates_are_rejected_without_panicking() {
         for bad in [
             &b""[..],
-            b"SHADI-AGENT-BINDING/1",
-            b"SHADI-AGENT-BINDING/1\n",
-            b"SHADI-AGENT-BINDING/1\ndid:key:zBAD\nx\ny\n1\nz",
+            b"POLIS-AGENT-BINDING/1",
+            b"POLIS-AGENT-BINDING/1\n",
+            b"POLIS-AGENT-BINDING/1\ndid:key:zBAD\nx\ny\n1\nz",
             b"WRONG-MAGIC/1\na\nb\nc\n1\nd",
-            b"SHADI-AGENT-BINDING/1\ndid:web:nope\ndid:web:nope\nn\n1\nAAAA",
+            b"POLIS-AGENT-BINDING/1\ndid:web:nope\ndid:web:nope\nn\n1\nAAAA",
         ] {
             assert!(verify_binding(bad, NOW).is_err(), "accepted {bad:?}");
         }

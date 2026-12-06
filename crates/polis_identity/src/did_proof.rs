@@ -12,8 +12,8 @@ use crate::{parse_did_key, AgentIdentity, IdentityError};
 use base64::Engine as _;
 use ed25519_dalek::Signature;
 
-const MAGIC: &[u8] = b"SHADI-DID-PROOF/1";
-const DOMAIN: &[u8] = b"SHADI-DID-PROOF/1";
+const MAGIC: &[u8] = b"POLIS-DID-PROOF/1";
+const DOMAIN: &[u8] = b"POLIS-DID-PROOF/1";
 
 /// Maximum inner payload accepted by [`wrap_signed_message`] / [`unwrap_signed_message`].
 pub const DID_PROOF_PAYLOAD_MAX_BYTES: usize = 1024 * 1024;
@@ -222,7 +222,7 @@ mod tests {
 
     #[test]
     fn unwrap_rejects_malformed_envelopes() {
-        assert!(unwrap_signed_message(b"SHADI-DID-PROOF/1\nonly-one-line").is_err());
+        assert!(unwrap_signed_message(b"POLIS-DID-PROOF/1\nonly-one-line").is_err());
         assert!(split_envelope(b"NOPE\ndid:key:z\nsig\n").is_err());
         assert!(unwrap_signed_message(&raw_envelope(b"did:web:example.com", b"c2ln", b"x")).is_err());
         assert!(unwrap_signed_message(&raw_envelope(b"did:key:zabc", b"@@@", b"x")).is_err());

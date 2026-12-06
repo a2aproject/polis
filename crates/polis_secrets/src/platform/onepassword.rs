@@ -345,7 +345,7 @@ mod tests {
     #[test]
     fn runtime_methods_fail_cleanly_with_missing_binary() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        std::env::set_var("POLIS_OP_BINARY", "__shadi_missing_op_binary__");
+        std::env::set_var("POLIS_OP_BINARY", "__polis_missing_op_binary__");
         let store = OnePasswordStore::new(Some("test-vault".to_string()), None);
         std::env::remove_var("POLIS_OP_BINARY");
 
