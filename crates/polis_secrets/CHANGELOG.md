@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0](https://github.com/agntcy/polis/compare/agntcy-polis-secrets-v0.5.2...agntcy-polis-secrets-v0.6.0) - 2026-12-06
+
+### Added
+
+- [**breaking**] rename the shadi wire-format tags and telemetry names ([#58](https://github.com/agntcy/polis/pull/58))
+- [**breaking**] rename the SHADI_ variables to POLIS_ ([#56](https://github.com/agntcy/polis/pull/56))
+
 ## [0.5.2](https://github.com/agntcy/polis/compare/agntcy-polis-secrets-v0.5.1...agntcy-polis-secrets-v0.5.2) - 2026-12-04
 
 ### Fixed
