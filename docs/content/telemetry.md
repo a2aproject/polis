@@ -25,14 +25,11 @@ exporter.
 | --- | --- |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP/HTTP base endpoint, e.g. `http://localhost:4318` |
 | `OTEL_SERVICE_NAME` | Overrides the reported service name |
-| `SHADI_OTEL_CONSOLE` | Set to `1` to print spans to stdout when no OTLP endpoint is set |
-| `SHADI_OTEL_FILE` | Write JSON trace records to a file, one object per line |
+| `POLIS_OTEL_CONSOLE` | Set to `1` to print spans to stdout when no OTLP endpoint is set |
+| `POLIS_OTEL_FILE` | Write JSON trace records to a file, one object per line |
 
 `OTEL_EXPORTER_OTLP_ENDPOINT` is a base URL per the OpenTelemetry spec; the
 signal path is completed internally, so a bare base endpoint works.
-
-The `SHADI_` prefix predates the split. Renaming is
-[agntcy/shadi#481](https://github.com/agntcy/shadi/issues/481).
 
 ## A local collector
 

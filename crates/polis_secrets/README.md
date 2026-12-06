@@ -20,24 +20,24 @@ An encrypted keyring file: a SQLCipher database (SQLite with AES-256 page
 encryption), unlocked with a password from a file. It needs no D-Bus, no daemon
 and no login session, so it also works headless and in containers.
 
-The `SHADI_` variable prefix and the `~/.shadi` path predate the split. They
-are kept so that existing keyrings still resolve.
+The `~/.shadi` path predates the split. It is kept so that existing keyrings
+still resolve.
 
 ```bash
-export SHADI_KEYRING_PASSWORD_FILE=/path/to/keyring-password  # required
-export SHADI_KEYRING_PATH=/path/to/agent_secrets.db           # optional
+export POLIS_KEYRING_PASSWORD_FILE=/path/to/keyring-password  # required
+export POLIS_KEYRING_PATH=/path/to/agent_secrets.db           # optional
 ```
 
-- `SHADI_KEYRING_PASSWORD_FILE` names a file holding the keyring password (a
+- `POLIS_KEYRING_PASSWORD_FILE` names a file holding the keyring password (a
   trailing newline is ignored). Without it the store is unavailable and every
   call returns `NotSupported`, as the no-op store did.
-- `SHADI_KEYRING_PATH` defaults to `~/.shadi/keyring/agent_secrets.db`,
+- `POLIS_KEYRING_PATH` defaults to `~/.shadi/keyring/agent_secrets.db`,
   outside the home directories the Compatibility sandbox profile grants
   (`~/.config`, `~/.local`, `~/.cache`).
-- With the password file set, `SHADI_KEYRING_PASSWORD_FILE`,
-  `SHADI_KEYRING_PATH` and `HOME` must be absolute paths; a relative one makes
+- With the password file set, `POLIS_KEYRING_PASSWORD_FILE`,
+  `POLIS_KEYRING_PATH` and `HOME` must be absolute paths; a relative one makes
   every call fail with `StorageFailure`, and so does having neither `HOME` nor
-  `SHADI_KEYRING_PATH` set. Without the password file nothing else is looked
+  `POLIS_KEYRING_PATH` set. Without the password file nothing else is looked
   at, so a relative `HOME` alone still gives `NotSupported`.
 - `secrets backend` in `shadictl shell` (agntcy/shadi) shows whether the
   keyring is configured and where its files are.
@@ -46,12 +46,12 @@ export SHADI_KEYRING_PATH=/path/to/agent_secrets.db           # optional
   `creating_store()`. Until
   it exists, calls return `StoreNotFound`; only `put` creates it, so a
   `delete` on a missing keyring does not.
-- The store counts as available whenever `SHADI_KEYRING_PASSWORD_FILE` is set,
+- The store counts as available whenever `POLIS_KEYRING_PASSWORD_FILE` is set,
   even where the files can't be read. The credential vault picks the keyring
   from that, in the sandbox as on the host; an agent whose sandbox denies the
   password file then fails to read its credentials instead of opening an empty
   SQLCipher vault. To keep the vault in SQLCipher, set
-  `SHADI_CREDENTIAL_BACKEND=sqlcipher` for both.
+  `POLIS_CREDENTIAL_BACKEND=sqlcipher` for both.
 - The password is checked whenever the keyring is opened, even with no keys
   in it. The password file must be UTF-8 without NUL bytes. An empty keyring
   file is never written to; remove it and provision again.
@@ -81,9 +81,9 @@ Enable the `onepassword` Cargo feature and set environment variables to use
 and CI/CD pipelines where a service account token is available.
 
 ```bash
-export SHADI_SECRET_BACKEND=onepassword   # select 1Password backend
-export SHADI_OP_VAULT=shadi               # vault name (default: shadi)
-export SHADI_OP_ACCOUNT=my-account        # optional, for multi-account setups
+export POLIS_SECRET_BACKEND=onepassword   # select 1Password backend
+export POLIS_OP_VAULT=shadi               # vault name (default: shadi)
+export POLIS_OP_ACCOUNT=my-account        # optional, for multi-account setups
 ```
 
 The backend requires the `op` CLI (1Password CLI v2) to be installed and

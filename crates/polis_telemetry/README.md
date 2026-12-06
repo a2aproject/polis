@@ -11,9 +11,7 @@ one that composes its own, and `shutdown` to flush the exporter before exit.
 | --- | --- |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Send spans to an OTLP collector |
 | `OTEL_SERVICE_NAME` | Override the service name passed in by the caller |
-| `SHADI_OTEL_CONSOLE` | Also write spans to the console |
-| `SHADI_OTEL_FILE` | Also write spans to a file |
-
-The `SHADI_` prefix predates the split and is kept for now.
+| `POLIS_OTEL_CONSOLE` | Also write spans to the console |
+| `POLIS_OTEL_FILE` | Also write spans to a file |
 
 With none of them set, tracing is inert.

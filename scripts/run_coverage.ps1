@@ -55,7 +55,7 @@ function Set-OpenSslEnvironment {
     }
 }
 
-$previousShadiKeychainTests = $env:SHADI_KEYCHAIN_TESTS
+$previousKeychainTests = $env:POLIS_KEYCHAIN_TESTS
 $hadRustflags = Test-Path Env:RUSTFLAGS
 $previousRustflags = $env:RUSTFLAGS
 $previousLlvmCov = $env:LLVM_COV
@@ -78,7 +78,7 @@ try {
         default { throw "unsupported coverage mode: $Mode" }
     }
 
-    $env:SHADI_KEYCHAIN_TESTS = if ($env:SHADI_KEYCHAIN_TESTS) { $env:SHADI_KEYCHAIN_TESTS } else { '1' }
+    $env:POLIS_KEYCHAIN_TESTS = if ($env:POLIS_KEYCHAIN_TESTS) { $env:POLIS_KEYCHAIN_TESTS } else { '1' }
     $env:LLVM_COV = $llvmCov
     $env:LLVM_PROFDATA = $llvmProfdata
 
@@ -129,10 +129,10 @@ try {
     }
 }
 finally {
-    if ($null -eq $previousShadiKeychainTests) {
-        Remove-Item Env:SHADI_KEYCHAIN_TESTS -ErrorAction SilentlyContinue
+    if ($null -eq $previousKeychainTests) {
+        Remove-Item Env:POLIS_KEYCHAIN_TESTS -ErrorAction SilentlyContinue
     } else {
-        $env:SHADI_KEYCHAIN_TESTS = $previousShadiKeychainTests
+        $env:POLIS_KEYCHAIN_TESTS = $previousKeychainTests
     }
 
     if ($hadRustflags) {

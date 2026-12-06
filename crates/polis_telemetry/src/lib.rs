@@ -42,7 +42,7 @@ pub fn init(service_name: &str) {
 
 /// What [`init`] installs apart from console output, for a binary that builds
 /// its own subscriber: OTLP export when `OTEL_EXPORTER_OTLP_ENDPOINT` is set,
-/// and the JSON trace file when `SHADI_OTEL_FILE` is. `None` when neither is.
+/// and the JSON trace file when `POLIS_OTEL_FILE` is. `None` when neither is.
 ///
 /// Call this or [`init`], once per process, and [`shutdown`] on the way out.
 pub fn layers<S>(service_name: &str) -> Option<Box<dyn Layer<S> + Send + Sync>>
@@ -183,8 +183,8 @@ struct TelemetryConfig {
 
 fn load_config(default_service_name: &str) -> TelemetryConfig {
     let otlp_endpoint = env::var("OTEL_EXPORTER_OTLP_ENDPOINT").unwrap_or_default();
-    let console_enabled = parse_bool_env("SHADI_OTEL_CONSOLE");
-    let file_path = env::var("SHADI_OTEL_FILE")
+    let console_enabled = parse_bool_env("POLIS_OTEL_CONSOLE");
+    let file_path = env::var("POLIS_OTEL_FILE")
         .ok()
         .and_then(|value| normalize_file_path(&value));
     let service_name = resolve_service_name(default_service_name);
@@ -219,15 +219,15 @@ mod tests {
     #[test]
     fn parse_bool_env_accepts_truthy_values() {
         let _guard = ENV_LOCK.lock().unwrap();
-        std::env::set_var("SHADI_OTEL_CONSOLE", "1");
-        assert!(parse_bool_env("SHADI_OTEL_CONSOLE"));
-        std::env::set_var("SHADI_OTEL_CONSOLE", "true");
-        assert!(parse_bool_env("SHADI_OTEL_CONSOLE"));
-        std::env::set_var("SHADI_OTEL_CONSOLE", "yes");
-        assert!(parse_bool_env("SHADI_OTEL_CONSOLE"));
-        std::env::set_var("SHADI_OTEL_CONSOLE", "no");
-        assert!(!parse_bool_env("SHADI_OTEL_CONSOLE"));
-        std::env::remove_var("SHADI_OTEL_CONSOLE");
+        std::env::set_var("POLIS_OTEL_CONSOLE", "1");
+        assert!(parse_bool_env("POLIS_OTEL_CONSOLE"));
+        std::env::set_var("POLIS_OTEL_CONSOLE", "true");
+        assert!(parse_bool_env("POLIS_OTEL_CONSOLE"));
+        std::env::set_var("POLIS_OTEL_CONSOLE", "yes");
+        assert!(parse_bool_env("POLIS_OTEL_CONSOLE"));
+        std::env::set_var("POLIS_OTEL_CONSOLE", "no");
+        assert!(!parse_bool_env("POLIS_OTEL_CONSOLE"));
+        std::env::remove_var("POLIS_OTEL_CONSOLE");
     }
 
     #[test]
@@ -256,8 +256,8 @@ mod tests {
     fn load_config_reads_env_vars() {
         let _guard = ENV_LOCK.lock().unwrap();
         std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318");
-        std::env::set_var("SHADI_OTEL_CONSOLE", "true");
-        std::env::set_var("SHADI_OTEL_FILE", "./traces.jsonl");
+        std::env::set_var("POLIS_OTEL_CONSOLE", "true");
+        std::env::set_var("POLIS_OTEL_FILE", "./traces.jsonl");
         std::env::set_var("OTEL_SERVICE_NAME", "shadi-test");
 
         let config = load_config("default");
@@ -267,8 +267,8 @@ mod tests {
         assert_eq!(config.service_name, "shadi-test");
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::remove_var("SHADI_OTEL_CONSOLE");
-        std::env::remove_var("SHADI_OTEL_FILE");
+        std::env::remove_var("POLIS_OTEL_CONSOLE");
+        std::env::remove_var("POLIS_OTEL_FILE");
         std::env::remove_var("OTEL_SERVICE_NAME");
     }
 
@@ -298,15 +298,15 @@ mod tests {
         let file_path = std::env::temp_dir().join(format!("shadi-traces-{nanos}.jsonl"));
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::set_var("SHADI_OTEL_CONSOLE", "true");
-        std::env::set_var("SHADI_OTEL_FILE", file_path.to_string_lossy().to_string());
+        std::env::set_var("POLIS_OTEL_CONSOLE", "true");
+        std::env::set_var("POLIS_OTEL_FILE", file_path.to_string_lossy().to_string());
         std::env::set_var("OTEL_SERVICE_NAME", "shadi-telemetry-test");
 
         init("default-service");
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::remove_var("SHADI_OTEL_CONSOLE");
-        std::env::remove_var("SHADI_OTEL_FILE");
+        std::env::remove_var("POLIS_OTEL_CONSOLE");
+        std::env::remove_var("POLIS_OTEL_FILE");
         std::env::remove_var("OTEL_SERVICE_NAME");
     }
 
@@ -315,15 +315,15 @@ mod tests {
     fn layers_need_an_export_sink() {
         let _guard = ENV_LOCK.lock().expect("env lock");
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::remove_var("SHADI_OTEL_FILE");
-        std::env::set_var("SHADI_OTEL_CONSOLE", "true");
+        std::env::remove_var("POLIS_OTEL_FILE");
+        std::env::set_var("POLIS_OTEL_CONSOLE", "true");
         assert!(layers::<tracing_subscriber::Registry>("svc").is_none());
 
         std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:9");
         assert!(layers::<tracing_subscriber::Registry>("svc").is_some());
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::remove_var("SHADI_OTEL_CONSOLE");
+        std::env::remove_var("POLIS_OTEL_CONSOLE");
     }
 
     /// A trace file that cannot be written leaves telemetry off rather than
@@ -335,11 +335,11 @@ mod tests {
         let not_a_dir = std::env::temp_dir().join(name);
         std::fs::write(&not_a_dir, b"").expect("write placeholder file");
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        std::env::set_var("SHADI_OTEL_FILE", not_a_dir.join("traces.jsonl"));
+        std::env::set_var("POLIS_OTEL_FILE", not_a_dir.join("traces.jsonl"));
 
         assert!(layers::<tracing_subscriber::Registry>("svc").is_none());
 
-        std::env::remove_var("SHADI_OTEL_FILE");
+        std::env::remove_var("POLIS_OTEL_FILE");
         let _ = std::fs::remove_file(&not_a_dir);
     }
 

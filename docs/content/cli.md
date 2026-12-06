@@ -68,7 +68,7 @@ polisctl did-from-ssh --in ~/.ssh/id_ed25519.pub --out human.did.json
 ```
 
 An encrypted private key needs its passphrase from the secret store via
-`--passphrase-secret` (or `SHADI_SSH_PASSPHRASE`). It is never taken as a
+`--passphrase-secret` (or `POLIS_SSH_PASSPHRASE`). It is never taken as a
 literal argument, which would be visible to anyone running `ps`.
 
 ## Deriving an agent
@@ -135,10 +135,10 @@ The local OpenID4VC vault. Vault-wide flags come before the subcommand:
 
 | Flag | Env | Default |
 | --- | --- | --- |
-| `--db <PATH>` | `SHADI_CREDENTIAL_DB` | — |
-| `--key <KEY>` | `SHADI_CREDENTIAL_KEY` | — |
-| `--key-name <KEY_NAME>` | `SHADI_CREDENTIAL_KEY_NAME` | `shadi/credential/sqlcipher_key` |
-| `--backend <keychain\|sqlcipher>` | `SHADI_CREDENTIAL_BACKEND` | platform default |
+| `--db <PATH>` | `POLIS_CREDENTIAL_DB` | — |
+| `--key <KEY>` | `POLIS_CREDENTIAL_KEY` | — |
+| `--key-name <KEY_NAME>` | `POLIS_CREDENTIAL_KEY_NAME` | `shadi/credential/sqlcipher_key` |
+| `--backend <keychain\|sqlcipher>` | `POLIS_CREDENTIAL_BACKEND` | platform default |
 
 The vault has its own database, separate from the memory store: whoever can
 read credentials must not thereby be able to read memory. Only the `sqlcipher`
@@ -173,7 +173,7 @@ polisctl credential issue \
 Every URL the IdP hands back is pinned to the `--idp` origin, and a login by
 an account other than `--email` refuses the credential. `--agent` names which
 derived identities sign the proof of possession — repeat it or comma-separate
-to issue for several from a single login. It reads `SHADI_AGENT_ID` and
+to issue for several from a single login. It reads `POLIS_AGENT_ID` and
 defaults to `agent`; the keys are looked up under `--key-prefix`
 (default `agent_keys`).
 
@@ -196,13 +196,12 @@ polisctl credential delete --id <ID>
 
 ## Environment variables
 
-The variables still carry the `SHADI_` prefix they had before the split:
-`SHADI_CREDENTIAL_DB`, `SHADI_CREDENTIAL_KEY`, `SHADI_CREDENTIAL_KEY_NAME`,
-`SHADI_CREDENTIAL_BACKEND`, `SHADI_CREDENTIAL_IDP`,
-`SHADI_CREDENTIAL_CLIENT_ID`, `SHADI_CREDENTIAL_EMAIL`,
-`SHADI_CREDENTIAL_CONFIGURATION_ID`, `SHADI_AGENT_ID` and
-`SHADI_SSH_PASSPHRASE`. Renaming them is
-[agntcy/shadi#481](https://github.com/agntcy/shadi/issues/481).
+The variables all start with `POLIS_`:
+`POLIS_CREDENTIAL_DB`, `POLIS_CREDENTIAL_KEY`, `POLIS_CREDENTIAL_KEY_NAME`,
+`POLIS_CREDENTIAL_BACKEND`, `POLIS_CREDENTIAL_IDP`,
+`POLIS_CREDENTIAL_CLIENT_ID`, `POLIS_CREDENTIAL_EMAIL`,
+`POLIS_CREDENTIAL_CONFIGURATION_ID`, `POLIS_AGENT_ID` and
+`POLIS_SSH_PASSPHRASE`.
 
 ## Next steps
 
