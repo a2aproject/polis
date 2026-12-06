@@ -271,13 +271,13 @@ mod tests {
     }
 
     fn unique_service() -> String {
-        unique_key("shadi_tests")
+        unique_key("polis_tests")
     }
 
     #[test]
     fn keychain_roundtrip_put_get_delete() {
         let store = MacosKeychainStore::new(unique_service());
-        let key = unique_key("shadi-key");
+        let key = unique_key("polis-key");
         let secret = b"secret-value";
 
         store.put(&key, secret).unwrap();
@@ -290,8 +290,8 @@ mod tests {
     #[test]
     fn list_keys_tracks_registry_updates() {
         let store = MacosKeychainStore::new(unique_service());
-        let key_one = unique_key("shadi-key-a");
-        let key_two = unique_key("shadi-key-b");
+        let key_one = unique_key("polis-key-a");
+        let key_two = unique_key("polis-key-b");
 
         store.put(&key_one, b"value-a").unwrap();
         store.put(&key_two, b"value-b").unwrap();
@@ -319,7 +319,7 @@ mod tests {
     #[test]
     fn list_keys_dedups_registry_entries() {
         let store = MacosKeychainStore::new(unique_service());
-        let key = unique_key("shadi-key");
+        let key = unique_key("polis-key");
 
         store.put(&key, b"value").unwrap();
         store.put(&key, b"value").unwrap();

@@ -17,8 +17,9 @@ use base64::Engine;
 use crate::store::{CredentialRecord, SqlCipherVault};
 use crate::CredentialError;
 
-/// Keychain items are named `shadi/credentials/<id>`, under the same `shadi/`
-/// namespace as everything else SHADI keeps there; enumeration filters on this.
+/// Keychain items are named `shadi/credentials/<id>`, under the `shadi/` namespace
+/// that predates the split and that existing items still live in; enumeration
+/// filters on this.
 pub const CREDENTIAL_KEY_PREFIX: &str = "shadi/credentials/";
 
 /// Subject pins are named `shadi/credential-subjects/<encoded issuer+email>`.

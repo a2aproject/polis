@@ -5,7 +5,7 @@
 //! of, one channel.
 //!
 //! The format is the SLIM channel manager's default grant (agntcy/slim#2180),
-//! so a stock channel manager accepts what an owner's SHADI signs. Until a
+//! so a stock channel manager accepts what an owner signs. Until a
 //! channel manager acts on them, the owner's own moderator checks them. The
 //! nonce lets whoever acts on a grant refuse a replay. See agntcy/shadi#420.
 
@@ -282,8 +282,8 @@ mod tests {
 
     const NOW: u64 = 1_700_000_000;
     const LATER: u64 = NOW + 3600;
-    const CHANNEL: &str = "agntcy/shadi/review-room";
-    const INVITEE: &str = "agntcy/shadi/copilot";
+    const CHANNEL: &str = "agntcy/polis/review-room";
+    const INVITEE: &str = "agntcy/polis/copilot";
 
     fn add(owner: &AgentIdentity) -> Vec<u8> {
         issue_grant(
@@ -368,8 +368,8 @@ mod tests {
         let owner = AgentIdentity::generate().unwrap();
         let grant = add(&owner);
         for (key, value) in [
-            ("channel", json!("agntcy/shadi/other-room")),
-            ("invitee", json!("agntcy/shadi/codex")),
+            ("channel", json!("agntcy/polis/other-room")),
+            ("invitee", json!("agntcy/polis/codex")),
             ("action", json!("delete")),
             ("not_after", json!(LATER + 3600)),
             ("nonce", json!("00")),

@@ -406,7 +406,7 @@ fn now_unix() -> Result<u64, String> {
 }
 
 /// Sign `body` for `identity`, sealed with a nonce, timestamp, and (when
-/// known) the recipient DID — the only path outbound SHADI envelopes should
+/// known) the recipient DID — the only path outbound envelopes should
 /// use from here on.
 pub fn seal_and_sign(
     identity: &AgentIdentity,
@@ -419,7 +419,7 @@ pub fn seal_and_sign(
 }
 
 /// Verify a signed envelope and open its sealed body: the DID proof, then
-/// freshness, audience, and replay. The only path inbound SHADI envelopes
+/// freshness, audience, and replay. The only path inbound envelopes
 /// should use from here on.
 pub fn verify_and_open(
     envelope: &[u8],

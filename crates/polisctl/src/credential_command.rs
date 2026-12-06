@@ -85,7 +85,7 @@ pub(crate) fn handle_credential_command(
     vault: &dyn CredentialVault,
 ) -> Result<String, String> {
     let span = info_span!(
-        "shadi.credential.command",
+        "polis.credential.command",
         credential.command = field::Empty,
         credential.id = field::Empty,
     );
@@ -220,7 +220,7 @@ fn run_issue(command: &CredentialCommand, vault: &dyn CredentialVault) -> ExitCo
         return ExitCode::from(1);
     };
     let span = info_span!(
-        "shadi.credential.command",
+        "polis.credential.command",
         credential.command = "issue",
         credential.agents = field::Empty,
     );

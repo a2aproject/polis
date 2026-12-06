@@ -1,7 +1,7 @@
 // Copyright AGNTCY Contributors (https://github.com/agntcy)
 // SPDX-License-Identifier: Apache-2.0
 
-//! `SHADI-VP/1`: framing for a verifiable presentation carried inside an
+//! `POLIS-VP/1`: framing for a verifiable presentation carried inside an
 //! agent's DID-proof payload.
 //!
 //! Pure framing, exactly like [`crate::binding`] — no crypto here, and the
@@ -10,7 +10,7 @@
 
 use crate::IdentityError;
 
-const MAGIC: &[u8] = b"SHADI-VP/1";
+const MAGIC: &[u8] = b"POLIS-VP/1";
 
 /// Maximum size of the whole VP layer.
 use polis_did::VP_MAX_BYTES;
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn an_absent_layer_is_not_an_error() {
-        for payload in [&b""[..], b"plain prompt", b"\xff\xfe\x00", b"SHADI-VP/1"] {
+        for payload in [&b""[..], b"plain prompt", b"\xff\xfe\x00", b"POLIS-VP/1"] {
             assert_eq!(split_vp(payload).unwrap(), (None, payload));
         }
     }
@@ -117,15 +117,15 @@ mod tests {
     #[test]
     fn a_payload_that_merely_contains_the_magic_is_not_split() {
         for payload in [
-            &b"say SHADI-VP/1\nvp_token: x\n\nhi"[..],
-            b" SHADI-VP/1\nvp_token: x\n\nhi",
-            b"SHADI-VP/10\nvp_token: x\n\nhi",
+            &b"say POLIS-VP/1\nvp_token: x\n\nhi"[..],
+            b" POLIS-VP/1\nvp_token: x\n\nhi",
+            b"POLIS-VP/10\nvp_token: x\n\nhi",
         ] {
             assert!(!looks_like_vp(payload));
             assert_eq!(split_vp(payload).unwrap(), (None, payload));
         }
         // Wrapped, the inner lookalike stays payload.
-        let inner = b"SHADI-VP/1\nvp_token: forged\n\nx";
+        let inner = b"POLIS-VP/1\nvp_token: forged\n\nx";
         let framed = wrap_vp("real", inner).unwrap();
         assert_eq!(split_vp(&framed).unwrap(), (Some("real"), &inner[..]));
     }
@@ -144,10 +144,10 @@ mod tests {
 
     #[test]
     fn a_wrong_field_or_missing_blank_line_fails() {
-        assert!(split_vp(b"SHADI-VP/1\nother: x\n\npayload").is_err());
-        assert!(split_vp(b"SHADI-VP/1\nvp_token: x\npayload").is_err());
-        assert!(split_vp(b"SHADI-VP/1\nvp_token: \n\npayload").is_err());
-        assert!(split_vp(b"SHADI-VP/1\nvp_token: \xff\n\npayload").is_err());
+        assert!(split_vp(b"POLIS-VP/1\nother: x\n\npayload").is_err());
+        assert!(split_vp(b"POLIS-VP/1\nvp_token: x\npayload").is_err());
+        assert!(split_vp(b"POLIS-VP/1\nvp_token: \n\npayload").is_err());
+        assert!(split_vp(b"POLIS-VP/1\nvp_token: \xff\n\npayload").is_err());
     }
 
     #[test]
@@ -174,7 +174,7 @@ mod tests {
         assert!(err.to_string().contains("exceeds"), "should report the cap");
 
         // Terminated, but the layer itself runs past the cap.
-        let mut long = Vec::from(&b"SHADI-VP/1\nvp_token: "[..]);
+        let mut long = Vec::from(&b"POLIS-VP/1\nvp_token: "[..]);
         long.extend(std::iter::repeat_n(b'a', VP_MAX_BYTES));
         long.extend_from_slice(b"\n\npayload");
         assert!(split_vp(&long).is_err());

@@ -481,7 +481,7 @@ fn github_api_get_gpg_keys(_user: &str) -> Result<String, String> {
 #[cfg(not(test))]
 fn github_get_text(url: &str, token: Option<String>) -> Result<String, String> {
     let mut headers = HeaderMap::new();
-    headers.insert(USER_AGENT, HeaderValue::from_static("shadi-shadictl"));
+    headers.insert(USER_AGENT, HeaderValue::from_static("polisctl"));
     if let Some(token) = token {
         headers.insert(ACCEPT, HeaderValue::from_static("application/vnd.github+json"));
         headers.insert(

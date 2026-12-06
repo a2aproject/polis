@@ -59,7 +59,7 @@ where
     let resource = Resource::builder()
         .with_attributes([
             KeyValue::new("service.name", config.service_name.clone()),
-            KeyValue::new("service.namespace", "shadi"),
+            KeyValue::new("service.namespace", "polis"),
             KeyValue::new("service.version", env!("CARGO_PKG_VERSION")),
             KeyValue::new("telemetry.sdk.language", "rust"),
         ])
@@ -71,7 +71,7 @@ where
             let tracer = PROVIDER
                 .get()
                 .expect("telemetry provider")
-                .tracer("shadi.telemetry");
+                .tracer("polis.telemetry");
             tracing_opentelemetry::layer().with_tracer(tracer)
         })
     } else {
@@ -258,13 +258,13 @@ mod tests {
         std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318");
         std::env::set_var("POLIS_OTEL_CONSOLE", "true");
         std::env::set_var("POLIS_OTEL_FILE", "./traces.jsonl");
-        std::env::set_var("OTEL_SERVICE_NAME", "shadi-test");
+        std::env::set_var("OTEL_SERVICE_NAME", "polis-test");
 
         let config = load_config("default");
         assert_eq!(config.otlp_endpoint, "http://localhost:4318");
         assert!(config.console_enabled);
         assert_eq!(config.file_path, Some("./traces.jsonl".to_string()));
-        assert_eq!(config.service_name, "shadi-test");
+        assert_eq!(config.service_name, "polis-test");
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
         std::env::remove_var("POLIS_OTEL_CONSOLE");
@@ -295,12 +295,12 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("clock")
             .as_nanos();
-        let file_path = std::env::temp_dir().join(format!("shadi-traces-{nanos}.jsonl"));
+        let file_path = std::env::temp_dir().join(format!("polis-traces-{nanos}.jsonl"));
 
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
         std::env::set_var("POLIS_OTEL_CONSOLE", "true");
         std::env::set_var("POLIS_OTEL_FILE", file_path.to_string_lossy().to_string());
-        std::env::set_var("OTEL_SERVICE_NAME", "shadi-telemetry-test");
+        std::env::set_var("OTEL_SERVICE_NAME", "polis-telemetry-test");
 
         init("default-service");
 
@@ -331,7 +331,7 @@ mod tests {
     #[test]
     fn an_unwritable_trace_file_yields_no_layer() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        let name = format!("shadi-not-a-dir-{}", std::process::id());
+        let name = format!("polis-not-a-dir-{}", std::process::id());
         let not_a_dir = std::env::temp_dir().join(name);
         std::fs::write(&not_a_dir, b"").expect("write placeholder file");
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");

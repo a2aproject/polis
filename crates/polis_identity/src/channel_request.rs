@@ -142,8 +142,8 @@ mod tests {
     use super::*;
     use ed25519_dalek::{Signature, Verifier};
 
-    const AUDIENCE: &str = "agntcy/shadi/channel-manager";
-    const CHANNEL: &str = "agntcy/shadi/review-room";
+    const AUDIENCE: &str = "agntcy/polis/channel-manager";
+    const CHANNEL: &str = "agntcy/polis/review-room";
     const LATER: u64 = 1_900_000_000;
 
     fn verifies(owner: &AgentIdentity, document: &Value, signed: String) -> bool {
@@ -165,13 +165,13 @@ mod tests {
             channel: CHANNEL,
             mls_enabled: true,
             ttl_seconds: Some(86_400),
-            owner_callback_name: Some("agntcy/shadi/avatar-owner"),
+            owner_callback_name: Some("agntcy/polis/avatar-owner"),
         };
         let document: Value =
             serde_json::from_slice(&sign_create(&owner, &creation, LATER).unwrap()).unwrap();
         assert_eq!(document["owner"], owner.did().as_str());
         let signed = format!(
-            "SLIM-CHANNEL-CREATE/1\0{AUDIENCE}\0{CHANNEL}\0{}\0true\086400\0agntcy/shadi/avatar-owner\0{LATER}\0{}",
+            "SLIM-CHANNEL-CREATE/1\0{AUDIENCE}\0{CHANNEL}\0{}\0true\086400\0agntcy/polis/avatar-owner\0{LATER}\0{}",
             owner.did(),
             document["nonce"].as_str().unwrap()
         );
@@ -226,8 +226,8 @@ mod tests {
         };
         for bad in [
             creation("", CHANNEL, None, None),
-            creation("agntcy/shadi/cm\0x", CHANNEL, None, None),
-            creation(AUDIENCE, "agntcy/shadi", None, None),
+            creation("agntcy/polis/cm\0x", CHANNEL, None, None),
+            creation(AUDIENCE, "agntcy/polis", None, None),
             creation(AUDIENCE, CHANNEL, Some(0), None),
             creation(AUDIENCE, CHANNEL, None, Some("")),
         ] {

@@ -1,7 +1,7 @@
 // Copyright AGNTCY Contributors (https://github.com/agntcy)
 // SPDX-License-Identifier: Apache-2.0
 
-//! SSH Ed25519 keys as a SHADI identity root (agntcy/shadi#140).
+//! SSH Ed25519 keys as an identity root (agntcy/shadi#140).
 //!
 //! An SSH Ed25519 key encodes the same primitive as `did:key`: the public half
 //! gives a human DID, the private half roots agent derivation. See
@@ -48,7 +48,7 @@ pub fn seed_from_openssh_private_key(
 
     let keypair = key.key_data().ed25519().ok_or_else(|| {
         invalid(format!(
-            "SSH key algorithm is {}, but only {SSH_ED25519} can root a SHADI identity. \
+            "SSH key algorithm is {}, but only {SSH_ED25519} can root a polis identity. \
              Hardware-backed sk-ssh-ed25519 keys expose no private key and cannot be used; \
              generate one with: ssh-keygen -t ed25519",
             key.algorithm()
@@ -101,7 +101,7 @@ pub fn first_ed25519_in_authorized_keys(listing: &str) -> Result<VerifyingKey, I
         algorithms.join(", ")
     };
     Err(invalid(format!(
-        "no {SSH_ED25519} key published (found: {found}). SHADI's did:key is Ed25519-only"
+        "no {SSH_ED25519} key published (found: {found}). a polis did:key is Ed25519-only"
     )))
 }
 
@@ -342,14 +342,14 @@ mod tests {
 
     #[test]
     fn a_generated_key_roots_an_identity() {
-        let (private, public) = generate_ed25519_openssh("shadi@host", None).expect("generate");
+        let (private, public) = generate_ed25519_openssh("polis@host", None).expect("generate");
 
         let from_private =
             verifying_key_from_openssh_private_key(private.as_bytes(), None).expect("private half");
         let from_public = verifying_key_from_openssh_public_key(&public).expect("public half");
         assert_eq!(from_private.as_bytes(), from_public.as_bytes());
         assert!(public.starts_with(SSH_ED25519), "{public}");
-        assert!(public.ends_with("shadi@host"), "comment must survive: {public}");
+        assert!(public.ends_with("polis@host"), "comment must survive: {public}");
 
         let seed = seed_from_openssh_private_key(private.as_bytes(), None).expect("seed");
         assert!(crate::AgentIdentity::derive(&seed, "claude-code").is_ok());
@@ -367,7 +367,7 @@ mod tests {
 
     #[test]
     fn a_generated_key_can_be_passphrase_protected() {
-        let (private, _) = generate_ed25519_openssh("shadi@host", Some("hunter2")).unwrap();
+        let (private, _) = generate_ed25519_openssh("polis@host", Some("hunter2")).unwrap();
         assert!(
             seed_from_openssh_private_key(private.as_bytes(), None).is_err(),
             "must not open without the passphrase"
