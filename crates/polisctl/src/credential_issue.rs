@@ -1357,6 +1357,8 @@ mod tests {
         assert!(extract_credential(&json!({ "credentials": [] })).is_err());
         let err = extract_credential(&json!({ "credentials": [raw.clone(), raw] })).unwrap_err();
         assert!(err.contains("2 credentials"), "{err}");
+        let err = extract_credential(&json!({ "error": "invalid_proof" })).unwrap_err();
+        assert_eq!(err, "credential endpoint returned invalid_proof");
     }
 
     const CONFIG: &str = "/realms/eng/.well-known/openid-configuration";
