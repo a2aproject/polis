@@ -7,8 +7,8 @@ It does not assume a hostile OS for v1.
 
     Report security issues privately to [security@agntcy.org](mailto:security@agntcy.org),
     not via the public issue tracker. The project tracks and publishes
-    advisories in the [GitHub Security Advisories space](https://github.com/agntcy/polis/security/advisories) —
-    see [SECURITY.md](https://github.com/agntcy/polis/blob/main/SECURITY.md) for
+    advisories in the [GitHub Security Advisories space](https://github.com/a2aproject/polis/security/advisories) —
+    see [SECURITY.md](https://github.com/a2aproject/polis/blob/main/SECURITY.md) for
     the full disclosure and coordination process.
 
 OpenPGP key handling is performed in-process via `sequoia-openpgp` rather than
@@ -69,11 +69,10 @@ If a human DID binding is stored (`{prefix}/{agent}/human_did`), verification
 can additionally assert that the binding matches a specific human DID key.
 
 This check is local and offline. On the wire, a transport that admits peers by
-DID — such as [agentbridge](https://github.com/agntcy/agentbridge)'s — verifies
+DID — such as [agentbridge](https://github.com/a2aproject/agentbridge)'s — verifies
 the *agent* DID against its allow-list, while the human DID is carried for
 display and is not verified, so a peer cannot currently prove which human an
-agent belongs to. Tracked in
-[agntcy/shadi#141](https://github.com/agntcy/shadi/issues/141).
+agent belongs to.
 
 This is the trust bootstrap path end to end — from human identity material to
 gated secret and memory access:
@@ -134,7 +133,7 @@ process that can read both the keyring and its password file can decrypt every
 item, and one that can write the keyring can delete or roll back items. The only
 protection is that the sandbox confining the process doesn't grant either
 file, and Landlock can't carve a file out of a granted directory. The grants
-below are [SHADI](https://github.com/agntcy/shadi)'s; under any sandbox, keep
+below are SHADI's; under any sandbox, keep
 both files out of every grant:
 
 - **The working directory.** Every profile and preset grants `.`, so running
@@ -171,7 +170,7 @@ each operation.
 verified its identity first. What happens to the secret *after* release is the
 consumer's concern, not this crate's: a sandbox may hand it to a child process
 through a broker rather than the environment, and
-[shadi](https://github.com/agntcy/shadi) documents that machinery.
+shadi documents that machinery.
 
 Two properties hold regardless of the consumer:
 
@@ -219,7 +218,7 @@ Two properties hold regardless of the consumer:
 
     - Protecting against a fully compromised host OS or kernel-level malware.
     - Confining what a process may read, write, execute or reach. That is
-      [shadi](https://github.com/agntcy/shadi)'s job, and nothing here
+      shadi's job, and nothing here
       substitutes for it.
     - Protecting a secret once it has been explicitly disclosed into a process
       POLIS does not control.

@@ -125,7 +125,7 @@ the way out. See [Telemetry](telemetry.md).
 3. Set `session.verified` only after that succeeds.
 4. Use `AgentSecretAccess` for every secret read and write.
 5. Confine the process if you need to — that is
-   [shadi](https://github.com/agntcy/shadi)'s job, not this crate's.
+   shadi's job, not this crate's.
 
 ## Next steps
 

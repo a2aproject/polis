@@ -60,9 +60,9 @@ Any process that calls `init` then exports to it.
 
 The crate is shared, so spans from different products correlate: service
 naming is standardised under the `service.namespace=polis` resource
-attribute. [shadi](https://github.com/agntcy/shadi) documents its own `trace`
+attribute. shadi documents its own `trace`
 command for reading a local trace file, and
-[agentbridge](https://github.com/agntcy/agentbridge) documents how its
+[agentbridge](https://github.com/a2aproject/agentbridge) documents how its
 listeners export.
 
 ## Next steps

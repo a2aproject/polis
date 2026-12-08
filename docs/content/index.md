@@ -31,7 +31,7 @@ credentials for software agents, in a few small Rust crates and one CLI.
 
 [Get started](getting_started.md){ .md-button .md-button--primary }
 [Read the overview](overview.md){ .md-button }
-[View on GitHub](https://github.com/agntcy/polis){ .md-button }
+[View on GitHub](https://github.com/a2aproject/polis){ .md-button }
 
 </div>
 
@@ -121,8 +121,8 @@ graph BT
   bridge --> polis
 ```
 
-[shadi](https://github.com/agntcy/shadi) and
-[agentbridge](https://github.com/agntcy/agentbridge) both sit on polis, and
+shadi and
+[agentbridge](https://github.com/a2aproject/agentbridge) both sit on polis, and
 neither sits on the other. Because polis depends on neither, a consumer can
 swap either one out and keep the identity layer.
 
@@ -146,10 +146,9 @@ See the [Library Guide](api_integration.md) to use the crates directly.
 
 !!! note "Early days"
 
-    POLIS was split out of [shadi](https://github.com/agntcy/shadi) and
+    POLIS was split out of shadi and
     carries its full history. You can [install `polisctl`](install.md) with
-    Homebrew or build it from source. Progress on the three-way split
-    is tracked in [agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
+    Homebrew or build it from source.
 
 ## Where to go next
 
@@ -174,6 +173,6 @@ See the [Library Guide](api_integration.md) to use the crates directly.
 - **Contributing**
 
     Join the [community](community.md) and read
-    [CONTRIBUTING.md](https://github.com/agntcy/polis/blob/main/CONTRIBUTING.md).
+    [CONTRIBUTING.md](https://github.com/a2aproject/polis/blob/main/CONTRIBUTING.md).
 
 </div>
