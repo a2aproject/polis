@@ -13,7 +13,7 @@ exclude_loopback = true
 exclude = [
   # The workspace Slack answers unauthenticated requests with 403; it is a
   # sign-in wall, not a dead link.
-  "^https://agntcy\\.slack\\.com",
+  "^https://a2a\\.slack\\.com",
 ]
 
 max_retries = 3
