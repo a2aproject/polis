@@ -5,11 +5,11 @@ leaves depend on nothing else in the workspace.
 
 ```mermaid
 graph BT
-  did["a2a-polis-did<br/>did:key, JWKS"]
-  secrets["a2a-polis-secrets<br/>keychain storage"]
-  identity["a2a-polis-identity<br/>derivation, trust policy"]
-  credential["a2a-polis-credential<br/>SD-JWT VC vault"]
-  telemetry["a2a-polis-telemetry<br/>OpenTelemetry"]
+  did["agntcy-polis-did<br/>did:key, JWKS"]
+  secrets["agntcy-polis-secrets<br/>keychain storage"]
+  identity["agntcy-polis-identity<br/>derivation, trust policy"]
+  credential["agntcy-polis-credential<br/>SD-JWT VC vault"]
+  telemetry["agntcy-polis-telemetry<br/>OpenTelemetry"]
   cli["polisctl"]
 
   identity --> did
@@ -22,13 +22,13 @@ graph BT
 
 ## The crates
 
-### `a2a-polis-did`
+### `agntcy-polis-did`
 
 An Ed25519 identity, its `did:key` encoding, and the JWKS derived from a set
 of them. A leaf: no workspace dependencies and no transport. Anything that
 needs to name an agent can take this crate alone.
 
-### `a2a-polis-identity`
+### `agntcy-polis-identity`
 
 Derivation and trust. It turns a human identity source into agent identities,
 and carries the policy layer: bindings, grants, trust anchors, proof freshness
@@ -39,26 +39,26 @@ material as input, and the agent name as info — producing the 32-byte Ed25519
 seed that becomes the agent's `did:key`. The salt keeps its pre-split name,
 because changing it would change every DID.
 
-### `a2a-polis-credential`
+### `agntcy-polis-credential`
 
 An SD-JWT VC holder and verifier, a DCQL query engine, release policy, and the
 credential vault. Depends on `polis_identity` to bind a credential to the
 agent that holds it, and on `polis_secrets` to store it.
 
-### `a2a-polis-secrets`
+### `agntcy-polis-secrets`
 
 Keychain-backed secret storage with access verification. Platform backends
 live under `crates/polis_secrets/src/platform`. A leaf, so a consumer that
 wants only a secret store can take it without the identity stack.
 
-### `a2a-polis-telemetry`
+### `agntcy-polis-telemetry`
 
 OpenTelemetry initialisation and tracing sinks for polis runtimes and tools.
 A leaf. See [Telemetry](telemetry.md).
 
 ### `polisctl`
 
-The CLI over the above, published as `a2a-polis-cli`. See the
+The CLI over the above, published as `agntcy-polis-cli`. See the
 [CLI Reference](cli.md).
 
 ## Separation from shadi and agentbridge

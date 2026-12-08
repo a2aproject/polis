@@ -5,10 +5,10 @@ It does not assume a hostile OS for v1.
 
 !!! info "Reporting a vulnerability"
 
-    Report security issues privately to [security@a2a.org](mailto:security@a2a.org),
+    Report security issues privately to [security@agntcy.org](mailto:security@agntcy.org),
     not via the public issue tracker. The project tracks and publishes
-    advisories in the [GitHub Security Advisories space](https://github.com/a2a/polis/security/advisories) —
-    see [SECURITY.md](https://github.com/a2a/polis/blob/main/SECURITY.md) for
+    advisories in the [GitHub Security Advisories space](https://github.com/a2aproject/polis/security/advisories) —
+    see [SECURITY.md](https://github.com/a2aproject/polis/blob/main/SECURITY.md) for
     the full disclosure and coordination process.
 
 OpenPGP key handling is performed in-process via `sequoia-openpgp` rather than
@@ -69,7 +69,7 @@ If a human DID binding is stored (`{prefix}/{agent}/human_did`), verification
 can additionally assert that the binding matches a specific human DID key.
 
 This check is local and offline. On the wire, a transport that admits peers by
-DID — such as [agentbridge](https://github.com/a2a/agentbridge)'s — verifies
+DID — such as [agentbridge](https://github.com/a2aproject/agentbridge)'s — verifies
 the *agent* DID against its allow-list, while the human DID is carried for
 display and is not verified, so a peer cannot currently prove which human an
 agent belongs to.

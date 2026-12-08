@@ -1,9 +1,9 @@
 # Documentation
 
-[![Docs](https://github.com/a2a/polis/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://github.com/a2a/polis/actions/workflows/docs-pages.yml)
-[![Docs Site](https://img.shields.io/badge/docs-a2a.github.io%2Fpolis-blue)](https://a2a.github.io/polis)
-[![codecov](https://codecov.io/gh/a2a/polis/branch/main/graph/badge.svg)](https://codecov.io/gh/a2a/polis)
-[![CI](https://github.com/a2a/polis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/a2a/polis/actions/workflows/ci.yml)
+[![Docs](https://github.com/a2aproject/polis/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://github.com/a2aproject/polis/actions/workflows/docs-pages.yml)
+[![Docs Site](https://img.shields.io/badge/docs-a2aproject.github.io%2Fpolis-blue)](https://a2aproject.github.io/polis)
+[![codecov](https://codecov.io/gh/a2aproject/polis/branch/main/graph/badge.svg)](https://codecov.io/gh/a2aproject/polis)
+[![CI](https://github.com/a2aproject/polis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/a2aproject/polis/actions/workflows/ci.yml)
 
 This folder holds the content for the POLIS documentation site built with
 MkDocs; the site config lives in [`docs/mkdocs/`](../mkdocs/mkdocs.yml).

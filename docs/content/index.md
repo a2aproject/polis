@@ -31,7 +31,7 @@ credentials for software agents, in a few small Rust crates and one CLI.
 
 [Get started](getting_started.md){ .md-button .md-button--primary }
 [Read the overview](overview.md){ .md-button }
-[View on GitHub](https://github.com/a2a/polis){ .md-button }
+[View on GitHub](https://github.com/a2aproject/polis){ .md-button }
 
 </div>
 
@@ -122,23 +122,23 @@ graph BT
 ```
 
 shadi and
-[agentbridge](https://github.com/a2a/agentbridge) both sit on polis, and
+[agentbridge](https://github.com/a2aproject/agentbridge) both sit on polis, and
 neither sits on the other. Because polis depends on neither, a consumer can
 swap either one out and keep the identity layer.
 
 ## Build on it
 
-Five library crates and one CLI, published as `a2a-polis-*`. The two leaves
+Five library crates and one CLI, published as `agntcy-polis-*`. The two leaves
 depend on nothing else in the workspace.
 
 | Crate | What it holds |
 |---|---|
-| `a2a-polis-did` | An Ed25519 identity, its `did:key` encoding and the JWKS. A leaf. |
-| `a2a-polis-identity` | Derivation, bindings, grants, trust anchors and proof freshness. |
-| `a2a-polis-credential` | SD-JWT VC holder and verifier, DCQL, release policy and the vault. |
-| `a2a-polis-secrets` | Keychain-backed secret storage with access verification. A leaf. |
-| `a2a-polis-telemetry` | OpenTelemetry initialisation and tracing sinks. A leaf. |
-| `a2a-polis-cli` | The `polisctl` command line over the crates above. |
+| `agntcy-polis-did` | An Ed25519 identity, its `did:key` encoding and the JWKS. A leaf. |
+| `agntcy-polis-identity` | Derivation, bindings, grants, trust anchors and proof freshness. |
+| `agntcy-polis-credential` | SD-JWT VC holder and verifier, DCQL, release policy and the vault. |
+| `agntcy-polis-secrets` | Keychain-backed secret storage with access verification. A leaf. |
+| `agntcy-polis-telemetry` | OpenTelemetry initialisation and tracing sinks. A leaf. |
+| `agntcy-polis-cli` | The `polisctl` command line over the crates above. |
 
 See the [Library Guide](api_integration.md) to use the crates directly.
 
@@ -173,6 +173,6 @@ See the [Library Guide](api_integration.md) to use the crates directly.
 - **Contributing**
 
     Join the [community](community.md) and read
-    [CONTRIBUTING.md](https://github.com/a2a/polis/blob/main/CONTRIBUTING.md).
+    [CONTRIBUTING.md](https://github.com/a2aproject/polis/blob/main/CONTRIBUTING.md).
 
 </div>

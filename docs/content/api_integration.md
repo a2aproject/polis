@@ -1,6 +1,6 @@
 # Library Guide
 
-The `a2a-polis-*` crates are usable directly, without `polisctl`. Most
+The `agntcy-polis-*` crates are usable directly, without `polisctl`. Most
 integrations touch two of them: `polis_identity` to establish who an agent is,
 and `polis_secrets` to gate what it may read.
 
@@ -115,7 +115,7 @@ happens.
 
 ## Telemetry
 
-Add `a2a-polis-telemetry` and call `init` once per process, `shutdown` on
+Add `agntcy-polis-telemetry` and call `init` once per process, `shutdown` on
 the way out. See [Telemetry](telemetry.md).
 
 ## Recommended steps

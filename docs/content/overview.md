@@ -30,7 +30,7 @@ proof freshness — that decides which identities and credentials to admit.
 - It does not confine processes. That is
   shadi's job.
 - It does not move messages between hosts. That is
-  [agentbridge](https://github.com/a2a/agentbridge)'s job.
+  [agentbridge](https://github.com/a2aproject/agentbridge)'s job.
 
 Both depend on polis. Polis depends on neither, which is what lets a consumer
 swap either one out.
