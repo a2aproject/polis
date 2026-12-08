@@ -41,11 +41,11 @@ communication.
 
     The A2A interconnect across hosts, over SLIM.
 
-- :fontawesome-brands-github:{ .lg .middle } **[a2a/slim](https://github.com/a2a/slim)**
+- :fontawesome-brands-github:{ .lg .middle } **[agntcy/slim](https://github.com/agntcy/slim)**
 
     Secure Low-Latency Interactive Messaging — the transport agentbridge uses.
 
-- :fontawesome-brands-github:{ .lg .middle } **[a2a/dir](https://github.com/a2a/dir)**
+- :fontawesome-brands-github:{ .lg .middle } **[agntcy/dir](https://github.com/agntcy/dir)**
 
     Agent Directory — federated registry for agent, MCP server, and skill discovery.
 
