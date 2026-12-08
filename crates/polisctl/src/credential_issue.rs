@@ -271,6 +271,12 @@ fn credential_identifier(access_token: &str, configuration_id: &str) -> Option<S
 
 /// Accepts a bare string, or a single-element list of strings or `{credential}` objects.
 fn extract_credential(body: &Value) -> Result<String, String> {
+    if let Some(error) = body["error"].as_str() {
+        return Err(match body["error_description"].as_str() {
+            Some(description) => format!("credential endpoint returned {error}: {description}"),
+            None => format!("credential endpoint returned {error}"),
+        });
+    }
     if let Some(found) = body["credential"].as_str() {
         return Ok(found.to_string());
     }
@@ -756,14 +762,18 @@ mod tests {
             "/realms/eng/credential",
             vec![
                 json!({ "credential": sd_jwt(&ids[0].1, IDP) }),
-                json!({ "error": "invalid_proof" }),
+                json!({
+                    "error": "invalid_proof",
+                    "error_description": "Proof iat is too old",
+                }),
             ],
         );
         let results = issue_all(&fake, &vault, &ids, &args(), &|| Ok(NOW)).expect("login");
 
         assert!(results[0].1.is_ok());
         let err = results[1].1.as_ref().expect_err("second fails");
-        assert!(err.contains("no credential"), "{err}");
+        assert!(err.contains("invalid_proof"), "{err}");
+        assert!(err.contains("Proof iat is too old"), "{err}");
         assert_eq!(vault.list().expect("list").len(), 1);
     }
 
@@ -1347,6 +1357,8 @@ mod tests {
         assert!(extract_credential(&json!({ "credentials": [] })).is_err());
         let err = extract_credential(&json!({ "credentials": [raw.clone(), raw] })).unwrap_err();
         assert!(err.contains("2 credentials"), "{err}");
+        let err = extract_credential(&json!({ "error": "invalid_proof" })).unwrap_err();
+        assert_eq!(err, "credential endpoint returned invalid_proof");
     }
 
     const CONFIG: &str = "/realms/eng/.well-known/openid-configuration";
