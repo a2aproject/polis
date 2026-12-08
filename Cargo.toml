@@ -19,7 +19,7 @@ resolver = "2"
 
 [workspace.package]
 license = "Apache-2.0"
-repository = "https://github.com/agntcy/polis"
+repository = "https://github.com/a2aproject/polis"
 rust-version = "1.98"
 
 # Pinned workspace-wide: two crates open SQLCipher databases and Cargo allows

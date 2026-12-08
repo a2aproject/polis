@@ -22,6 +22,6 @@ Participation in security issue coordination processes is at the discretion of t
 
 The project team is committed to transparency in the security issue disclosure
 process. The polis team tracks and publishes security advisories in the
-project's [GitHub Security Advisories space](https://github.com/agntcy/polis/security/advisories),
-and announces them via [project GitHub Release notes](https://github.com/agntcy/polis/releases)
+project's [GitHub Security Advisories space](https://github.com/a2aproject/polis/security/advisories),
+and announces them via [project GitHub Release notes](https://github.com/a2aproject/polis/releases)
 and the [RustSec advisory database](https://github.com/RustSec/advisory-db) (i.e. `cargo-audit`).
