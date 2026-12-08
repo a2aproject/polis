@@ -147,8 +147,8 @@ See the [Library Guide](api_integration.md) to use the crates directly.
 !!! note "Early days"
 
     POLIS was split out of [shadi](https://github.com/agntcy/shadi) and
-    carries its full history. It has cut no releases yet, so `polisctl` is
-    [built from source](install.md) for now. Progress on the three-way split
+    carries its full history. You can [install `polisctl`](install.md) with
+    Homebrew or build it from source. Progress on the three-way split
     is tracked in [agntcy/shadi#647](https://github.com/agntcy/shadi/issues/647).
 
 ## Where to go next

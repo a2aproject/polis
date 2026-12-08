@@ -45,6 +45,14 @@ brew tap agntcy/polis https://github.com/agntcy/polis
 brew install agntcy/polis/polisctl
 ```
 
+> **Note:** `agntcy/polis` is a third-party tap, not part of the official
+> Homebrew repositories. A formula is Ruby code that Homebrew runs on your
+> machine. Tap it only if you trust this repository. To check what you will
+> install, read
+> [`Formula/polisctl.rb`](https://github.com/agntcy/polis/blob/main/Formula/polisctl.rb)
+> before you run `brew install`. The formula downloads the release archive and
+> checks its SHA-256 checksum.
+
 ```powershell
 winget install --id AGNTCY.polisctl -e
 ```

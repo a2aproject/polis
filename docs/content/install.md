@@ -1,9 +1,27 @@
 # Install the CLI
 
-`polisctl` is built from source. POLIS has cut no releases yet: there are no
-prebuilt archives, no Homebrew formula and no WinGet manifest, and the
-`agntcy-polis-*` crates are not on crates.io. That first publish is tracked in
-[agntcy/polis#7](https://github.com/agntcy/polis/issues/7).
+You can install `polisctl` with Homebrew (macOS and Linux) or build it from
+source. Each release also carries prebuilt archives, with a SHA-256 checksum,
+on the [releases page](https://github.com/agntcy/polis/releases).
+
+## Homebrew
+
+```bash
+brew tap agntcy/polis https://github.com/agntcy/polis
+brew install agntcy/polis/polisctl
+```
+
+!!! warning "Trust the tap first"
+    `agntcy/polis` is a third-party tap, not part of the official Homebrew
+    repositories. A formula is Ruby code that Homebrew runs on your machine.
+    Tap it only if you trust this repository. To check what you will install,
+    read
+    [`Formula/polisctl.rb`](https://github.com/agntcy/polis/blob/main/Formula/polisctl.rb)
+    before you run `brew install`. The formula downloads the release archive
+    and checks its SHA-256 checksum.
+
+The formula covers macOS on Apple silicon (`arm64`) and Linux (`x86_64` and
+`aarch64`). There is no Intel macOS build, use [Build](#build) instead.
 
 ## Requirements
 
