@@ -4,26 +4,26 @@
 class Polisctl < Formula
   desc "polisctl: identity, trust and credential operations for POLIS."
   homepage "https://github.com/agntcy/polis"
-  version "0.2.0"
+  version "0.2.1"
   license "Apache-2.0"
   head "https://github.com/agntcy/polis.git", branch: "main"
 
   on_macos do
     on_arm do
-      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.0/polisctl-v0.2.0-aarch64-apple-darwin.tar.gz"
-      sha256 "6e6593c1f34e70a0f19925db08f6e6331c53f788675196f813216b4ef1ab8bb3"
+      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.1/polisctl-v0.2.1-aarch64-apple-darwin.tar.gz"
+      sha256 "b8ce4cdb0703c4906b754a0605281001bdd447b6e18cab0a0f89c5b466d8d301"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.0/polisctl-v0.2.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "1bb33f3f51511f432ac5c3936c1e939e1ac3076b185f7dabf1fdd5a503decab5"
+      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.1/polisctl-v0.2.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "2dcd64da024e1ed096d5eb2d3aa5158a0034dfbe7faed92e5337ee38ea291c5f"
     end
 
     on_intel do
-      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.0/polisctl-v0.2.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "6c137411d0ad75c28dacd3afdcd4b7198261d1ac1df06d8d65941ba73d0a3048"
+      url "https://github.com/agntcy/polis/releases/download/agntcy-polis-cli-v0.2.1/polisctl-v0.2.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "a695b87f4159924631a4dfd81082025a71717011a527364594ce0e66dc891f4d"
     end
   end
 
