@@ -21,7 +21,7 @@ brew install agntcy/polis/polisctl
     and checks its SHA-256 checksum.
 
 The formula covers macOS on Apple silicon (`arm64`) and Linux (`x86_64` and
-`aarch64`). There is no Intel macOS build: use [Build](#build) there.
+`aarch64`). There is no Intel macOS build, use [Build](#build) instead.
 
 ## Requirements
 
