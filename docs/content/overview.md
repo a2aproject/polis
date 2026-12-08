@@ -28,9 +28,9 @@ proof freshness — that decides which identities and credentials to admit.
 ## What POLIS does not do
 
 - It does not confine processes. That is
-  [shadi](https://github.com/agntcy/shadi)'s job.
+  shadi's job.
 - It does not move messages between hosts. That is
-  [agentbridge](https://github.com/agntcy/agentbridge)'s job.
+  [agentbridge](https://github.com/a2a/agentbridge)'s job.
 
 Both depend on polis. Polis depends on neither, which is what lets a consumer
 swap either one out.

@@ -2,21 +2,21 @@
 
 You can install `polisctl` with Homebrew (macOS and Linux) or build it from
 source. Each release also carries prebuilt archives, with a SHA-256 checksum,
-on the [releases page](https://github.com/agntcy/polis/releases).
+on the [releases page](https://github.com/a2a/polis/releases).
 
 ## Homebrew
 
 ```bash
-brew tap agntcy/polis https://github.com/agntcy/polis
-brew install agntcy/polis/polisctl
+brew tap a2a/polis https://github.com/a2a/polis
+brew install a2a/polis/polisctl
 ```
 
 !!! warning "Trust the tap first"
-    `agntcy/polis` is a third-party tap, not part of the official Homebrew
+    `a2a/polis` is a third-party tap, not part of the official Homebrew
     repositories. A formula is Ruby code that Homebrew runs on your machine.
     Tap it only if you trust this repository. To check what you will install,
     read
-    [`Formula/polisctl.rb`](https://github.com/agntcy/polis/blob/main/Formula/polisctl.rb)
+    [`Formula/polisctl.rb`](https://github.com/a2a/polis/blob/main/Formula/polisctl.rb)
     before you run `brew install`. The formula downloads the release archive
     and checks its SHA-256 checksum.
 
@@ -39,16 +39,16 @@ Some commands need platform support:
 ## Build
 
 ```bash
-git clone https://github.com/agntcy/polis
+git clone https://github.com/a2a/polis
 cd polis
-cargo build --release -p agntcy-polis-cli
+cargo build --release -p a2a-polis-cli
 ```
 
 The binary lands at `target/release/polisctl`. Put it on `PATH`, or run it
 through cargo:
 
 ```bash
-cargo run -p agntcy-polis-cli -- --help
+cargo run -p a2a-polis-cli -- --help
 ```
 
 ## Check it

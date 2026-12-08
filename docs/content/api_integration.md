@@ -1,6 +1,6 @@
 # Library Guide
 
-The `agntcy-polis-*` crates are usable directly, without `polisctl`. Most
+The `a2a-polis-*` crates are usable directly, without `polisctl`. Most
 integrations touch two of them: `polis_identity` to establish who an agent is,
 and `polis_secrets` to gate what it may read.
 
@@ -115,7 +115,7 @@ happens.
 
 ## Telemetry
 
-Add `agntcy-polis-telemetry` and call `init` once per process, `shutdown` on
+Add `a2a-polis-telemetry` and call `init` once per process, `shutdown` on
 the way out. See [Telemetry](telemetry.md).
 
 ## Recommended steps
@@ -125,7 +125,7 @@ the way out. See [Telemetry](telemetry.md).
 3. Set `session.verified` only after that succeeds.
 4. Use `AgentSecretAccess` for every secret read and write.
 5. Confine the process if you need to — that is
-   [shadi](https://github.com/agntcy/shadi)'s job, not this crate's.
+   shadi's job, not this crate's.
 
 ## Next steps
 

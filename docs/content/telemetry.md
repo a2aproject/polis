@@ -1,6 +1,6 @@
 # Telemetry
 
-`agntcy-polis-telemetry` is the OpenTelemetry setup every POLIS consumer
+`a2a-polis-telemetry` is the OpenTelemetry setup every POLIS consumer
 shares. It is opt-in: with no exporter and no console flag configured, it is a
 no-op and nothing touches the network.
 
@@ -60,9 +60,9 @@ Any process that calls `init` then exports to it.
 
 The crate is shared, so spans from different products correlate: service
 naming is standardised under the `service.namespace=polis` resource
-attribute. [shadi](https://github.com/agntcy/shadi) documents its own `trace`
+attribute. shadi documents its own `trace`
 command for reading a local trace file, and
-[agentbridge](https://github.com/agntcy/agentbridge) documents how its
+[agentbridge](https://github.com/a2a/agentbridge) documents how its
 listeners export.
 
 ## Next steps
