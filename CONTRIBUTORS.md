@@ -2,9 +2,7 @@
 
 CONTRIBUTOR file should only contain list of copyright holder (i.e. employers of
 maintainers). All files that support comments should include standard header for
-the project. AGNTCY uses the following file header:
+the project. A2A uses the following file header:
 
-Copyright AGNTCY Contributors (https://github.com/agntcy)
+Copyright A2A Contributors (https://github.com/a2aproject)
 SPDX-License-Identifier: Apache-2.0
-
-1. Cisco Systems Inc.

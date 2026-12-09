@@ -5,7 +5,8 @@ It does not assume a hostile OS for v1.
 
 !!! info "Reporting a vulnerability"
 
-    Report security issues privately to [security@agntcy.org](mailto:security@agntcy.org),
+    Report security issues privately with
+    [GitHub private vulnerability reporting](https://github.com/a2aproject/polis/security/advisories/new),
     not via the public issue tracker. The project tracks and publishes
     advisories in the [GitHub Security Advisories space](https://github.com/a2aproject/polis/security/advisories) —
     see [SECURITY.md](https://github.com/a2aproject/polis/blob/main/SECURITY.md) for
