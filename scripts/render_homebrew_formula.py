@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright AGNTCY Contributors (https://github.com/agntcy)
 # Copyright A2A Contributors (https://github.com/a2aproject)
 # SPDX-License-Identifier: Apache-2.0
 
@@ -24,6 +25,7 @@ USER_AGENT = "a2a-release-tooling"
 
 FORMULA_HEADER = textwrap.dedent(
     """\
+    # Copyright AGNTCY Contributors (https://github.com/agntcy)
     # Copyright A2A Contributors (https://github.com/a2aproject)
     # SPDX-License-Identifier: Apache-2.0
 
