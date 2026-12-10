@@ -90,6 +90,14 @@ jobs:
           # PR save its own ~1GB copy pushed the repo past the 10GB ceiling and
           # evicted the very caches the next PR needed.
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # The windows-latest image ships without unzip, and install-action needs it
+      # to extract the prebuilt `just` zip. Chocolatey is already used below.
+      - name: Install unzip (Windows)
+        if: runner.os == 'Windows' && needs.changes.outputs.workspace == 'true'
+        shell: pwsh
+        run: |
+          choco install unzip -y --no-progress
+          "C:\ProgramData\chocolatey\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Install just
         if: runner.os == 'Windows' && needs.changes.outputs.workspace == 'true'
         uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2
