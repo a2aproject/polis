@@ -188,20 +188,20 @@ impl DidKeyVerifier {
     }
 
     /// This verifier, except that `get_subject`, `get_public_key` and
-    /// `verify_key_binding` no longer refuse a token for being past `exp`. `verify`
-    /// and `get_claims` still do, and every other check still runs on all of them.
+    /// `verify_key_binding` accept a token past its `exp`. `verify` and `get_claims`
+    /// still refuse it, and every other check still runs on all five methods.
     ///
-    /// For a credential that is checked again after it was accepted. SLIM keeps the
-    /// DID-JWT a member joined with as its MLS credential and resolves it for every
-    /// message and every later join, and `verify_key_binding` is the only check it
-    /// gets, so with this flag nothing re-checks its age. Freshness comes only from the
-    /// strict `verify` of the token in the message header, and only when SLIM's
-    /// identity binding is on.
+    /// It is for a credential that is checked again after it was accepted. SLIM keeps
+    /// the DID-JWT a member joined with as its MLS credential and resolves it on every
+    /// message and every later join. `verify_key_binding` is the only check a
+    /// key-package credential gets, so with this flag nothing re-checks its age.
+    /// Freshness at admission comes only from the strict `verify` of the token in the
+    /// message header, and only when SLIM's identity binding is on.
     ///
-    /// A token ever minted stays acceptable to these three methods, and they revoke
-    /// nothing: only the allow-list retires a DID. A leaked token is stopped only by
-    /// `verify_key_binding`, called with the key that actually signed the message or
-    /// leaf and not one read from the same token.
+    /// A token that was once valid stays acceptable to these three methods, and
+    /// nothing revokes it except removing its DID from the allow-list. A leaked token
+    /// is stopped only by calling `verify_key_binding` with the key that signed the
+    /// message or leaf, not a key read from the same token.
     pub fn ignoring_expiry(mut self) -> Self {
         self.key_expiry = Expiry::Ignore;
         self
