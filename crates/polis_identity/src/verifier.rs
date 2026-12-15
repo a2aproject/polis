@@ -15,6 +15,10 @@
 //!
 //! SLIM learns only that the peer holds the key for its DID. Which DIDs may connect
 //! is decided by the verifier's policy: any `did:key`, or an explicit allow-list.
+//!
+//! [`DidKeyVerifier::ignoring_expiry`] makes `get_subject`, `get_public_key` and
+//! `verify_key_binding` skip the `exp` comparison, for a credential that is checked
+//! again after it was accepted. `verify` and `get_claims` always enforce it.
 
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -57,13 +61,17 @@ enum Policy {
 /// Build it with [`DidKeyVerifier::any_did_key`] or [`DidKeyVerifier::allow_list`].
 /// Both return a `Result`, because construction validates the audience, and both
 /// require `aud` to equal [`DID_JWT_AUDIENCE`].
+///
+/// `verify` and `get_claims` refuse a token past `exp`, whatever
+/// [`ignoring_expiry`](DidKeyVerifier::ignoring_expiry) says about the other methods.
 #[derive(Debug, Clone)]
 pub struct DidKeyVerifier {
     policy: Policy,
     /// Exact value the token's `aud` claim must equal.
     audience: String,
-    /// Whether a token past `exp` plus the clock skew is refused.
-    enforce_expiry: bool,
+    /// Whether `get_subject`, `get_public_key` and `verify_key_binding` accept a token
+    /// past `exp` plus the clock skew.
+    lenient_expiry: bool,
 }
 
 /// A token that passed every check, with what the trait methods read from it.
@@ -98,17 +106,14 @@ impl DidKeyVerifier {
         Self::new(Policy::AllowList(allowed), DID_JWT_AUDIENCE)
     }
 
-    /// The public key carried by a token that passes every check. Synchronous for the
-    /// custom-identity adapter in `auth.rs`, whose callbacks cannot await; the trait
-    /// method [`Verifier::get_public_key`] delegates here.
     /// Check a token and discard the claims.
     pub fn verify(&self, token: impl AsRef<str>) -> Result<(), IdentityError> {
-        self.check(token.as_ref()).map(|_| ())
+        self.check(token.as_ref(), false).map(|_| ())
     }
 
     /// The verified token's subject, which is the signer's `did:key`.
     pub fn get_subject(&self, token: impl AsRef<str>) -> Result<String, IdentityError> {
-        Ok(self.check(token.as_ref())?.sub)
+        Ok(self.check(token.as_ref(), self.lenient_expiry)?.sub)
     }
 
     /// The verified token's claims, deserialized.
@@ -116,7 +121,7 @@ impl DidKeyVerifier {
     where
         Claims: serde::de::DeserializeOwned,
     {
-        let verified = self.check(token.as_ref())?;
+        let verified = self.check(token.as_ref(), false)?;
         serde_json::from_value(verified.claims)
             .map_err(|e| reject(format!("claims do not match the expected shape: {e}")))
     }
@@ -134,7 +139,7 @@ impl DidKeyVerifier {
         token: impl AsRef<str>,
         public_key: &[u8],
     ) -> Result<(), IdentityError> {
-        let verified = self.check(token.as_ref())?;
+        let verified = self.check(token.as_ref(), self.lenient_expiry)?;
         if verified.pubkey == public_key {
             return Ok(());
         }
@@ -146,8 +151,11 @@ impl DidKeyVerifier {
         )))
     }
 
+    /// The public key carried by a token that passes every check. Synchronous for the
+    /// custom-identity adapter in `auth.rs`, whose callbacks cannot await; the trait
+    /// method [`Verifier::get_public_key`] delegates here.
     pub(crate) fn public_key_of(&self, token: &str) -> Result<Vec<u8>, IdentityError> {
-        Ok(self.check(token)?.pubkey)
+        Ok(self.check(token, self.lenient_expiry)?.pubkey)
     }
 
     /// A verifier that requires `aud` to equal `audience`. The public constructors
@@ -163,30 +171,33 @@ impl DidKeyVerifier {
         Ok(Self {
             policy,
             audience,
-            enforce_expiry: true,
+            lenient_expiry: false,
         })
     }
 
-    /// This verifier, except that a token is no longer refused for being past `exp`.
-    ///
-    /// Everything else is still checked: the policy, `aud`, the signature, the
-    /// `pubkey` claim, that `exp` and `iat` are present with `exp` not before `iat`
-    /// and a lifetime within the bound, and that `iat` and `nbf` are not in the future.
-    /// Only the comparison of `exp` with the clock is dropped.
+    /// This verifier, except that `get_subject`, `get_public_key` and
+    /// `verify_key_binding` no longer refuse a token for being past `exp`. `verify`
+    /// and `get_claims` still do, and every other check still runs on all of them.
     ///
     /// For a credential that is checked again after it was accepted. SLIM keeps the
-    /// DID-JWT a member joined with as its MLS credential and resolves it again for
-    /// every message that member sends, so a session older than the token's lifetime
-    /// stops delivering if that check enforces `exp` (a2aproject/agentbridge#213). Use
-    /// the default verifier for a token that is presented to be admitted.
+    /// DID-JWT a member joined with as its MLS credential, resolves it for every
+    /// message, and checks it with `verify_key_binding` both when that member joins
+    /// and when anyone else does, so these calls cannot tell a new token from an old
+    /// one. Freshness at admission has to come from `verify` on the token in the join
+    /// message.
+    ///
+    /// A token ever minted stays acceptable to these three methods. The signed
+    /// `pubkey` claim is what stops a leaked one being replayed, so call
+    /// `verify_key_binding` alongside `get_subject` and `get_public_key`.
     pub fn ignoring_expiry(mut self) -> Self {
-        self.enforce_expiry = false;
+        self.lenient_expiry = true;
         self
     }
 
     /// Verify a DID-JWT and return its parts. Every rejection goes through here, so
     /// no trait method can return claims from a token that failed a check.
-    fn check(&self, token: &str) -> Result<Verified, IdentityError> {
+    /// `ignore_expiry` skips only the comparison of `exp` with the clock.
+    fn check(&self, token: &str, ignore_expiry: bool) -> Result<Verified, IdentityError> {
         let parts: Vec<&str> = token.split('.').collect();
         let [header_b64, payload_b64, signature_b64] = parts[..] else {
             return Err(reject("token is not a three-part JWS"));
@@ -248,7 +259,7 @@ impl DidKeyVerifier {
         let iat = claims["iat"]
             .as_u64()
             .ok_or_else(|| reject("missing or invalid iat"))?;
-        if self.enforce_expiry && now > exp.saturating_add(CLOCK_SKEW_SECS) {
+        if !ignore_expiry && now > exp.saturating_add(CLOCK_SKEW_SECS) {
             return Err(reject("token expired"));
         }
         if iat > now.saturating_add(CLOCK_SKEW_SECS) {
@@ -429,15 +440,49 @@ mod tests {
         let id = AgentIdentity::generate().unwrap();
         let token = lapsed_token(&id);
         let strict = any_verifier();
-        assert!(reason(strict.verify(&token)).contains("expired"));
+        assert!(reason(strict.get_subject(&token)).contains("expired"));
+        assert!(reason(strict.get_public_key(&token)).contains("expired"));
+        assert!(reason(strict.verify_key_binding(&token, &[7u8; 32])).contains("expired"));
 
         let lenient = any_verifier().ignoring_expiry();
-        assert!(lenient.verify(&token).is_ok());
         assert_eq!(lenient.get_subject(&token).unwrap(), id.did());
         assert_eq!(lenient.get_public_key(&token).unwrap(), vec![7u8; 32]);
         assert!(lenient.verify_key_binding(&token, &[7u8; 32]).is_ok());
-        let claims: Value = lenient.get_claims(&token).unwrap();
+    }
+
+    #[test]
+    fn ignoring_expiry_keeps_verify_and_get_claims_strict() {
+        let id = AgentIdentity::generate().unwrap();
+        let token = lapsed_token(&id);
+        let lenient = any_verifier().ignoring_expiry();
+        assert!(reason(lenient.verify(&token)).contains("expired"));
+        assert!(reason(lenient.get_claims::<Value>(&token)).contains("expired"));
+
+        let current = valid_token(&id);
+        assert!(lenient.verify(&current).is_ok());
+        let claims: Value = lenient.get_claims(&current).unwrap();
         assert_eq!(claims["sub"], json!(id.did()));
+    }
+
+    #[test]
+    fn ignoring_expiry_leaves_the_verifier_it_was_cloned_from_strict() {
+        let id = AgentIdentity::generate().unwrap();
+        let token = lapsed_token(&id);
+        let strict = any_verifier();
+        let lenient = strict.clone().ignoring_expiry();
+        assert!(lenient.get_subject(&token).is_ok());
+        assert!(reason(strict.get_subject(&token)).contains("expired"));
+    }
+
+    #[test]
+    fn ignoring_expiry_accepts_a_lapsed_token_at_the_lifetime_bound() {
+        let id = AgentIdentity::generate().unwrap();
+        let lenient = any_verifier().ignoring_expiry();
+        let t = now();
+        let iat = t - 2_000;
+        let at_bound = claims_for(&id.did(), iat, iat + MAX_TOKEN_LIFETIME_SECS);
+        let token = mint_with(&id, eddsa_header(), at_bound);
+        assert_eq!(lenient.get_subject(&token).unwrap(), id.did());
     }
 
     #[test]
@@ -461,7 +506,11 @@ mod tests {
         let mut parts: Vec<&str> = token.split('.').collect();
         let payload = URL_SAFE_NO_PAD.encode(extended.to_string());
         parts[1] = payload.as_str();
-        let msg = reason(any_verifier().ignoring_expiry().verify(parts.join(".")));
+        let msg = reason(
+            any_verifier()
+                .ignoring_expiry()
+                .get_subject(parts.join(".")),
+        );
         assert!(msg.contains("signature"), "{msg}");
     }
 
@@ -474,25 +523,25 @@ mod tests {
         let lapsed = claims_for(&id.did(), t - 600, t - 300);
 
         let forged = mint_with(&other, eddsa_header(), lapsed.clone());
-        assert!(reason(lenient.verify(&forged)).contains("signature"));
+        assert!(reason(lenient.get_subject(&forged)).contains("signature"));
 
         let mut wrong_aud = lapsed.clone();
         wrong_aud["aud"] = json!("another-audience");
         let token = mint_with(&id, eddsa_header(), wrong_aud);
-        assert!(reason(lenient.verify(&token)).contains("aud"));
+        assert!(reason(lenient.get_subject(&token)).contains("aud"));
 
         let token = mint_with(&id, json!({ "alg": "HS256" }), lapsed.clone());
-        assert!(reason(lenient.verify(&token)).contains("unsupported alg"));
+        assert!(reason(lenient.get_subject(&token)).contains("unsupported alg"));
 
         // Past the lifetime bound, however long ago it lapsed.
         let ttl = DEFAULT_TOKEN_TTL.as_secs();
         let long_lived = claims_for(&id.did(), t - 2_000, t - 2_000 + ttl + 31);
         let token = mint_with(&id, eddsa_header(), long_lived);
-        assert!(reason(lenient.verify(&token)).contains("lifetime"));
+        assert!(reason(lenient.get_subject(&token)).contains("lifetime"));
 
         // `exp` before `iat`.
         let token = mint_with(&id, eddsa_header(), claims_for(&id.did(), t - 300, t - 600));
-        assert!(reason(lenient.verify(&token)).contains("exp is before iat"));
+        assert!(reason(lenient.get_subject(&token)).contains("exp is before iat"));
     }
 
     #[test]
@@ -501,15 +550,18 @@ mod tests {
         let lenient = any_verifier().ignoring_expiry();
         let t = now();
         for field in ["exp", "iat"] {
+            let expected = format!("missing or invalid {field}");
             let mut claims = claims_for(&id.did(), t - 600, t - 300);
             claims.as_object_mut().unwrap().remove(field);
             let token = mint_with(&id, eddsa_header(), claims);
-            assert!(reason(lenient.verify(&token)).contains(field), "{field}");
+            let msg = reason(lenient.get_subject(&token));
+            assert!(msg.contains(&expected), "{msg}");
 
             let mut claims = claims_for(&id.did(), t - 600, t - 300);
             claims[field] = json!("soon");
             let token = mint_with(&id, eddsa_header(), claims);
-            assert!(reason(lenient.verify(&token)).contains(field), "{field}");
+            let msg = reason(lenient.get_subject(&token));
+            assert!(msg.contains(&expected), "{msg}");
         }
     }
 
@@ -519,12 +571,12 @@ mod tests {
         let lenient = any_verifier().ignoring_expiry();
         let t = now();
         let token = mint_with(&id, eddsa_header(), claims_for(&id.did(), t + 60, t + 360));
-        assert!(reason(lenient.verify(&token)).contains("iat"));
+        assert!(reason(lenient.get_subject(&token)).contains("iat is in the future"));
 
         let mut claims = claims_for(&id.did(), t, t + 300);
         claims["nbf"] = json!(t + 60);
         let token = mint_with(&id, eddsa_header(), claims);
-        assert!(reason(lenient.verify(&token)).contains("not valid yet"));
+        assert!(reason(lenient.get_subject(&token)).contains("not valid yet"));
     }
 
     #[test]
@@ -534,8 +586,8 @@ mod tests {
         let lenient = DidKeyVerifier::allow_list([listed.did().as_str()])
             .unwrap()
             .ignoring_expiry();
-        assert!(lenient.verify(lapsed_token(&listed)).is_ok());
-        let msg = reason(lenient.verify(lapsed_token(&unlisted)));
+        assert!(lenient.get_subject(lapsed_token(&listed)).is_ok());
+        let msg = reason(lenient.get_subject(lapsed_token(&unlisted)));
         assert!(msg.contains("allow-list"), "{msg}");
     }
 
